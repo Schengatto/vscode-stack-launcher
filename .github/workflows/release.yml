@@ -3,6 +3,7 @@ name: Release
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -15,6 +16,8 @@ jobs:
       APP: vscode-stack-launcher
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-go@v7
         with:
@@ -73,7 +76,8 @@ jobs:
             printing
           ' CHANGELOG.md > release-notes.md
           if [ ! -s release-notes.md ]; then
-            echo "See [CHANGELOG.md](CHANGELOG.md) for details." > release-notes.md
+            previous_tag=$(git describe --tags --abbrev=0 "$GITHUB_REF_NAME^" 2>/dev/null || true)
+            git log --format='- %s' "${previous_tag:+$previous_tag..}$GITHUB_REF_NAME" > release-notes.md
           fi
 
       - name: Publish GitHub release

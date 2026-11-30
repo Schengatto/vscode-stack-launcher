@@ -28,6 +28,9 @@ jobs:
             exit 1
           fi
 
+      - name: Test the release version script
+        run: bash scripts/next-version_test.sh
+
       - name: Vet
         run: |
           go vet ./...

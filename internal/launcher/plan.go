@@ -6,7 +6,6 @@ import (
 	"strings"
 
 	"github.com/Schengatto/vscode-stack-launcher/internal/config"
-	"github.com/Schengatto/vscode-stack-launcher/internal/process"
 	"github.com/Schengatto/vscode-stack-launcher/internal/state"
 	"github.com/Schengatto/vscode-stack-launcher/internal/vscode"
 )
@@ -25,6 +24,7 @@ type Plan struct {
 
 	signatureKey string
 	signature    string
+	windowOpened bool
 }
 
 func NewPlan(cfg *config.Config, stack *config.Stack, folder string, forceSync bool) (*Plan, error) {
@@ -56,7 +56,7 @@ func (p *Plan) InstallMessage() string {
 }
 
 func (p *Plan) Install() error {
-	output, err := process.RunWait(p.InstallCommand())
+	output, err := p.installIntoProfile()
 	_ = state.Write(installLogKey, string(output))
 	if err != nil {
 		return fmt.Errorf("extension installation failed (%v)\n\n%s\n\nFull log: %s",
@@ -74,8 +74,15 @@ func lastLines(text string, count int) string {
 }
 
 func (p *Plan) Open() error {
+	if p.windowOpened {
+		return nil
+	}
 	if p.Folder != "" {
 		_ = state.Write(lastFolderKey(p.Stack), p.Folder)
 	}
-	return process.RunDetached(p.OpenCommand())
+	if err := runDetached(p.OpenCommand()); err != nil {
+		return err
+	}
+	p.windowOpened = true
+	return nil
 }

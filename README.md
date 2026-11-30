@@ -206,7 +206,9 @@ profile; remove them from VS Code if you no longer want them.
 The launcher drives the official VS Code command line:
 
 1. On the first launch of a stack it runs `code --profile <Profile> --install-extension <id> ...`,
-   which creates the profile if needed and installs the extensions into that profile only.
+   which installs the extensions into that profile only. If the profile does not exist yet, VS Code
+   refuses the install, so the launcher opens the window first (which creates the profile) and
+   then installs the extensions into it.
 2. It stores a fingerprint of the extension list, so later launches skip this step until the
    list changes (or you use `--sync`).
 3. It opens the window with `code --profile <Profile> <folder>`, or with `--new-window` if you

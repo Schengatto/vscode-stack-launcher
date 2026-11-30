@@ -23,6 +23,8 @@ func withProgress(tool, text string, work func() error) error {
 		}
 	case kdialogTool:
 		_ = exec.Command(kdialogTool, "--title", windowTitle, "--passivepopup", text, "15").Start()
+	case osascriptTool:
+		startAppleScriptNotification(text)
 	}
 	fmt.Fprintln(os.Stderr, text)
 	return work()

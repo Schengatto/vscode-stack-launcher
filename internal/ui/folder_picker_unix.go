@@ -18,6 +18,8 @@ func pickFolder(tool, start string) (string, error) {
 	case kdialogTool:
 		return dialogOutput(exec.Command(kdialogTool, "--title", folderPickerTitle,
 			"--getexistingdirectory", start))
+	case osascriptTool:
+		return appleScriptPickFolder(start)
 	default:
 		return promptFolder(start)
 	}

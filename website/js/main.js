@@ -4,6 +4,7 @@ const THEME_STORAGE_KEY = "theme";
 
 const DOWNLOADS_BY_PLATFORM = {
   windows: { label: "Download for Windows", asset: "vscode-stack-launcher-windows-amd64.zip" },
+  macos: { label: "Download for macOS", asset: "vscode-stack-launcher-macos-arm64.tar.gz" },
   linux: { label: "Download for Linux", asset: "vscode-stack-launcher-linux-amd64.tar.gz" },
 };
 
@@ -98,7 +99,8 @@ function readPlatformHint() {
 
 function detectPlatform() {
   const platformHint = readPlatformHint();
-  if (/android|cros|iphone|ipad|mac/.test(platformHint)) return "other";
+  if (/android|cros|iphone|ipad/.test(platformHint)) return "other";
+  if (platformHint.includes("mac")) return navigator.maxTouchPoints > 1 ? "other" : "macos";
   if (platformHint.includes("win")) return "windows";
   if (platformHint.includes("linux")) return "linux";
   return "other";

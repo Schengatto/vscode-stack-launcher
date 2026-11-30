@@ -52,14 +52,14 @@ Before opening a pull request, make sure that:
 
 ```bash
 gofmt -l .                          # prints nothing
-go vet ./... && GOOS=windows go vet ./...
+go vet ./... && GOOS=windows go vet ./... && GOOS=darwin go vet ./...
 go test ./...
-GOOS=windows go build -o /dev/null . && GOOS=linux go build -o /dev/null .
+GOOS=windows go build -o /dev/null . && GOOS=linux go build -o /dev/null . && GOOS=darwin go build -o /dev/null .
 ```
 
-These checks also run automatically on every pull request. Changes to the Windows window
-can't be tested on Linux, so please try them on a real Windows machine and mention it in
-the pull request.
+These checks also run automatically on every pull request. Changes to the Windows window or
+to the macOS dialogs can't be tested on Linux, so please try them on a real Windows machine or
+Mac and mention it in the pull request.
 
 ## Pull requests
 

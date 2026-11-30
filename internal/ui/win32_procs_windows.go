@@ -11,6 +11,7 @@ var (
 	shell32  = syscall.NewLazyDLL("shell32.dll")
 	ole32    = syscall.NewLazyDLL("ole32.dll")
 	comctl32 = syscall.NewLazyDLL("comctl32.dll")
+	comdlg32 = syscall.NewLazyDLL("comdlg32.dll")
 
 	procRegisterClassExW     = user32.NewProc("RegisterClassExW")
 	procCreateWindowExW      = user32.NewProc("CreateWindowExW")
@@ -48,4 +49,5 @@ var (
 	procCoInitializeEx       = ole32.NewProc("CoInitializeEx")
 	procCoTaskMemFree        = ole32.NewProc("CoTaskMemFree")
 	procInitCommonControlsEx = comctl32.NewProc("InitCommonControlsEx")
+	procGetOpenFileNameW     = comdlg32.NewProc("GetOpenFileNameW")
 )

@@ -10,7 +10,7 @@ import (
 var (
 	commandNamesOnPath = []string{"code", "code-insiders", "codium"}
 
-	errNotFound = errors.New("VS Code was not found.\n\nMake sure the 'code' command works in a terminal, " +
+	ErrNotFound = errors.New("VS Code was not found.\n\nMake sure the 'code' command works in a terminal, " +
 		"or set code_command in stacks.conf.")
 )
 
@@ -26,7 +26,7 @@ func Find(configuredCommandLine string) ([]string, error) {
 			return command, nil
 		}
 	}
-	return nil, errNotFound
+	return nil, ErrNotFound
 }
 
 func resolveConfiguredCommand(commandLine string) []string {

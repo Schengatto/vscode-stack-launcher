@@ -25,7 +25,7 @@ func RunInteractive(cfg *config.Config, options Options) error {
 	if err != nil {
 		return ignoreCancel(err)
 	}
-	plan, err := launcher.NewPlan(cfg, stack, folder, options.ForceSync)
+	plan, err := newPlanAskingForVSCode(tool, cfg, stack, folder, options.ForceSync)
 	if err != nil {
 		return err
 	}

@@ -7,7 +7,6 @@ import (
 
 	"github.com/Schengatto/vscode-stack-launcher/internal/config"
 	"github.com/Schengatto/vscode-stack-launcher/internal/state"
-	"github.com/Schengatto/vscode-stack-launcher/internal/vscode"
 )
 
 const (
@@ -28,7 +27,7 @@ type Plan struct {
 }
 
 func NewPlan(cfg *config.Config, stack *config.Stack, folder string, forceSync bool) (*Plan, error) {
-	codeCommand, err := vscode.Find(cfg.CodeCommand)
+	codeCommand, err := findVSCode(cfg.CodeCommand)
 	if err != nil {
 		return nil, err
 	}

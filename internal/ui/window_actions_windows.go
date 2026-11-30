@@ -40,7 +40,7 @@ func (w *launcherWindow) onOpen() {
 		return
 	}
 	forceSync := sendMessage(w.sync, bmGetCheck, 0, 0) == bstChecked
-	plan, err := launcher.NewPlan(w.cfg, stack, getText(w.folder), forceSync)
+	plan, err := w.newPlanAskingForVSCode(stack, forceSync)
 	if err != nil {
 		messageBox(w.hwnd, err.Error(), mbOK|mbIconError)
 		return

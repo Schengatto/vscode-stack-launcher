@@ -221,8 +221,10 @@ changes the settings of your existing profiles.
 ## Troubleshooting
 
 **"VS Code was not found"**
-: Make sure `code --version` works in a new terminal. On Windows, rerun the VS Code installer
-  with *Add to PATH* checked. For custom installs, set `code_command` in `stacks.conf`.
+: The launcher looks for VS Code on the `PATH` and in the default install folders. If it finds
+  nothing, the graphical launcher asks you to select `Code.exe` (or `code.cmd`) and saves the
+  choice as `code_command` in your `stacks.conf`, so it asks only once. From the command line,
+  make sure `code --version` works in a new terminal or set `code_command` in `stacks.conf`.
 
 **The Default entry opens a stack profile**
 : VS Code remembers the profile last used with each folder. If you opened a folder with the

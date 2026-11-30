@@ -1,0 +1,44 @@
+name: Bug report
+description: Something does not work as expected.
+labels: [bug]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system and version
+      placeholder: Windows 11 23H2 / Ubuntu 24.04 (GNOME)
+    validations:
+      required: true
+  - type: input
+    id: launcher-version
+    attributes:
+      label: Launcher version
+      description: Output of `vscode-stack-launcher --version`.
+    validations:
+      required: true
+  - type: input
+    id: vscode-version
+    attributes:
+      label: VS Code version
+      description: Output of `code --version`, and the edition if it is not the stable one (Insiders, VSCodium, Snap, Flatpak).
+    validations:
+      required: true
+  - type: textarea
+    id: dry-run
+    attributes:
+      label: Dry-run output
+      description: Output of the same command run with `--dry-run`, if relevant.
+      render: text
+  - type: textarea
+    id: install-log
+    attributes:
+      label: Installation log
+      description: Content of `state/install.log` in the configuration folder, if an extension failed to install.
+      render: text

@@ -1,0 +1,271 @@
+<p align="center">
+  <img src="assets/icon.png" width="96" alt="">
+</p>
+
+<h1 align="center">VS Code Stack Launcher</h1>
+
+<p align="center">
+  <strong>Pick a stack, get a ready-to-code VS Code window.</strong><br>
+  A tiny, dependency-free launcher for Windows and Linux.
+</p>
+
+<p align="center">
+  <a href="https://github.com/Schengatto/vscode-stack-launcher/releases/latest"><img src="https://img.shields.io/github/v/release/Schengatto/vscode-stack-launcher" alt="Latest release"></a>
+  <a href="https://github.com/Schengatto/vscode-stack-launcher/actions/workflows/ci.yml"><img src="https://github.com/Schengatto/vscode-stack-launcher/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/Schengatto/vscode-stack-launcher" alt="MIT License"></a>
+</p>
+
+---
+
+VS Code Stack Launcher opens Visual Studio Code with either your **Default** profile
+or a **profile dedicated to a development stack**: TypeScript + React, Java, Python,
+C++, Go, Rust and more. Each stack profile comes with a curated set of the most popular
+extensions for that stack, installed automatically the first time you use it.
+
+Your Java tooling stays out of your React projects, your Python linters stay out of
+your C++ builds, and every window starts fast and clean.
+
+```
+┌ VS Code Stack Launcher ───────────────────────┐
+│ Stack / profile                               │
+│ ┌───────────────────────────────────────────┐ │
+│ │ Default (standard profile)                │ │
+│ │ TypeScript + Node + React                 │ │
+│ │ TypeScript + Angular                      │ │
+│ │▌Java + Spring Boot                        │ │
+│ │ Python                                    │ │
+│ │ C / C++                                   │ │
+│ │ ...                                       │ │
+│ └───────────────────────────────────────────┘ │
+│ Project folder                                │
+│ [ C:\dev\orders-service          ] [Browse…]  │
+│ ☐ Reinstall / update the profile extensions   │
+│ [Customize stacks…]          [ Open VS Code ] │
+└───────────────────────────────────────────────┘
+```
+
+## Contents
+
+- [Features](#features)
+- [Download](#download)
+- [Getting started](#getting-started)
+- [Usage](#usage)
+- [Built-in stacks](#built-in-stacks)
+- [Customizing the stacks](#customizing-the-stacks)
+- [How it works](#how-it-works)
+- [Troubleshooting](#troubleshooting)
+- [Building from source](#building-from-source)
+- [Contributing](#contributing)
+- [Security](#security)
+- [License](#license)
+
+## Features
+
+- **One launcher, many stacks.** Choose the Default profile or a stack-specific one from a small native window, a text menu or the command line.
+- **Batteries included.** Each stack ships with a curated extension set: language servers, linters, formatters, debuggers and test explorers.
+- **A single executable.** About 2 MB, no installer, no runtime: nothing else to install (no Go, .NET, Python or Node.js). The stack definitions are built in.
+- **Native look and feel.** A real Win32 window on Windows, with no console flashing; zenity or kdialog dialogs on Linux, with a text menu as fallback.
+- **Isolated profiles.** Built on [VS Code Profiles](https://code.visualstudio.com/docs/editor/profiles), so the extensions and settings of one stack never leak into another.
+- **Idempotent setup.** Extensions are installed only on the first launch, or when you change the stack definition.
+- **Remembers your work.** The last folder opened with each stack is pre-filled next time.
+- **Fully customizable.** Add your own stacks or change the extension sets in a plain-text config file.
+- **Works with forks and channels.** VS Code, VS Code Insiders, VSCodium, and the Snap and Flatpak builds on Linux.
+
+## Download
+
+Get the latest version from the [Releases page](https://github.com/Schengatto/vscode-stack-launcher/releases/latest):
+
+| Platform | File |
+|----------|------|
+| Windows 10/11 (x64) | `vscode-stack-launcher-windows-amd64.zip` |
+| Windows 11 on ARM | `vscode-stack-launcher-windows-arm64.zip` |
+| Linux (x86-64) | `vscode-stack-launcher-linux-amd64.tar.gz` |
+| Linux (ARM64) | `vscode-stack-launcher-linux-arm64.tar.gz` |
+
+**Requirements:** VS Code 1.80 or later with the `code` command available, which is the
+default with the official installers. On Linux, `zenity` (GNOME and most desktops) or
+`kdialog` (KDE) enables the graphical dialogs; without them the launcher uses a text menu.
+
+## Getting started
+
+### Windows
+
+1. Extract the ZIP to a folder of your choice, for example `%LOCALAPPDATA%\Programs\vscode-stack-launcher`.
+2. Double-click `vscode-stack-launcher.exe`.
+3. Optionally, add it to the Start menu from a terminal:
+
+   ```powershell
+   .\vscode-stack-launcher.exe --install
+   ```
+
+   Then right-click **VS Code Stack Launcher** in the Start menu and pin it to the taskbar.
+
+> The executable is not code-signed yet, so Windows SmartScreen may warn you the first
+> time. Choose **More info → Run anyway**, or build it yourself from source.
+
+### Linux
+
+```bash
+tar -xzf vscode-stack-launcher-linux-amd64.tar.gz
+mkdir -p ~/.local/bin && mv vscode-stack-launcher ~/.local/bin/
+vscode-stack-launcher --install   # adds it to your application menu
+```
+
+## Usage
+
+Start the launcher, pick a stack, choose a folder (or leave it empty for an empty
+window) and press **Open VS Code**. Double-clicking a stack works too.
+
+From a terminal:
+
+```bash
+vscode-stack-launcher                       # open the launcher
+vscode-stack-launcher java ~/dev/orders     # open a folder with a stack directly
+vscode-stack-launcher python .              # works great as a shell alias
+vscode-stack-launcher --list                # list the available stacks
+vscode-stack-launcher rust --sync           # reinstall / update a profile's extensions
+vscode-stack-launcher java . --dry-run      # print the VS Code commands without running them
+```
+
+| Option | Description |
+|--------|-------------|
+| `--list` | List the available stacks and their ids |
+| `--sync` | Reinstall / update the extensions of the selected profile |
+| `--dry-run` | Print the VS Code commands instead of running them |
+| `--init-config` | Create an editable `stacks.conf` in your user folder |
+| `--install` | Add the launcher to the Start menu (Windows) or application menu (Linux) |
+| `--tui` | Use the text menu instead of dialogs (Linux) |
+| `--version`, `--help` | Print the version or the help |
+
+## Built-in stacks
+
+Every stack profile also gets a set of **common extensions**:
+EditorConfig, GitLens, Error Lens, Todo Tree, DotENV, YAML and Docker.
+
+| Stack | Profile | Extensions |
+|-------|---------|------------|
+| Default | *(your Default profile)* | No changes |
+| TypeScript + Node + React | `TS-Node-React` | ESLint, Prettier, Pretty TypeScript Errors, ES7+ React snippets, Auto Rename Tag, Tailwind CSS IntelliSense, Path IntelliSense, npm IntelliSense, Import Cost, Vitest, Playwright, REST Client |
+| TypeScript + Angular | `Angular` | Angular Language Service, Angular Schematics, Angular snippets, ESLint, Prettier, Pretty TypeScript Errors, Path IntelliSense, REST Client |
+| Java | `Java` | Extension Pack for Java (language support, debugger, test runner, Maven, Gradle, project manager), SonarQube for IDE, REST Client |
+| Java + Spring Boot | `Java-Spring` | Everything in Java, plus the Spring Boot Extension Pack |
+| Python | `Python` | Python, Pylance, Python Debugger, Ruff, Mypy Type Checker, autoDocstring, Jupyter, Even Better TOML, REST Client |
+| C / C++ | `Cpp` | C/C++ Extension Pack (IntelliSense, debugging, CMake Tools), Better C++ Syntax, Doxygen Documentation Generator |
+| Go | `Go` | Go (gopls, Delve, test explorer), REST Client |
+| Rust | `Rust` | rust-analyzer, CodeLLDB, Even Better TOML, Dependi |
+| C# / .NET | `DotNet` | C# Dev Kit, REST Client |
+| PHP | `PHP` | PHP Intelephense, PHP Debug (Xdebug), PHP DocBlocker, PHP Namespace Resolver |
+
+The exact extension ids are listed in [`stacks.conf`](stacks.conf).
+
+## Customizing the stacks
+
+Click **Customize stacks…** in the Windows launcher, or run:
+
+```bash
+vscode-stack-launcher --init-config
+```
+
+This creates an editable copy of the built-in configuration in your user folder:
+
+| Platform | Location |
+|----------|----------|
+| Windows | `%APPDATA%\vscode-stack-launcher\stacks.conf` |
+| Linux | `~/.config/vscode-stack-launcher/stacks.conf` (honours `$XDG_CONFIG_HOME`) |
+
+The format is a simple INI-style file:
+
+```ini
+[settings]
+code_command =                  # empty = auto-detect code / code-insiders / codium
+
+[common]                        # installed in every stack profile
+ext = editorconfig.editorconfig
+ext = eamodio.gitlens
+
+[kotlin]                        # stack id, used on the command line
+name = Kotlin                   # label shown in the launcher
+profile = Kotlin                # VS Code profile name (defaults to the stack id)
+ext = fwcd.kotlin
+ext = vscjava.vscode-gradle
+```
+
+- Lines starting with `#` or `;` are comments.
+- Extension ids are the `publisher.name` identifiers shown on each extension's Marketplace page.
+- `code_command` accepts things like `code-insiders`, `codium`, `flatpak run com.visualstudio.code` or a full path (quote it if it contains spaces).
+
+The launcher reads the first `stacks.conf` it finds: in your user folder, then next to the
+executable, then the built-in one. When you add extensions to a stack, they are installed the
+next time you launch it. Extensions removed from the list are **not** uninstalled from the
+profile; remove them from VS Code if you no longer want them.
+
+## How it works
+
+The launcher drives the official VS Code command line:
+
+1. On the first launch of a stack it runs `code --profile <Profile> --install-extension <id> ...`,
+   which creates the profile if needed and installs the extensions into that profile only.
+2. It stores a fingerprint of the extension list, so later launches skip this step until the
+   list changes (or you use `--sync`).
+3. It opens the window with `code --profile <Profile> <folder>`, or with `--new-window` if you
+   didn't pick a folder.
+
+The state (extension fingerprints, last folders, the last install log) lives in the `state`
+subfolder of the configuration folder. Delete it to start from scratch. The launcher never
+changes the settings of your existing profiles.
+
+## Troubleshooting
+
+**"VS Code was not found"**
+: Make sure `code --version` works in a new terminal. On Windows, rerun the VS Code installer
+  with *Add to PATH* checked. For custom installs, set `code_command` in `stacks.conf`.
+
+**The Default entry opens a stack profile**
+: VS Code remembers the profile last used with each folder. If you opened a folder with the
+  Java profile, it reopens with that profile. Switch it back from the *Profiles* menu in VS Code.
+
+**An extension fails to install**
+: Check its id in `stacks.conf`, then launch the stack again with **Reinstall / update the profile
+  extensions** checked (or `--sync`). The output of the last installation is saved in
+  `state/install.log` inside the configuration folder.
+
+**The first launch of a stack is slow**
+: That's the one-time extension installation. Depending on your connection it takes from a
+  few seconds to a minute; later launches are instant.
+
+## Building from source
+
+You need [Go](https://go.dev/dl/) 1.22 or later. There are no third-party dependencies.
+
+```bash
+git clone https://github.com/Schengatto/vscode-stack-launcher.git
+cd vscode-stack-launcher
+go test ./...
+
+# Linux
+CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o vscode-stack-launcher .
+
+# Windows (from any OS): -H=windowsgui hides the console window
+GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H=windowsgui" -o vscode-stack-launcher.exe .
+```
+
+Release builds also embed the icon and version information into the Windows executable with
+[go-winres](https://github.com/tc-hib/go-winres); see [`.github/workflows/release.yml`](.github/workflows/release.yml).
+
+## Contributing
+
+Contributions are welcome, especially new stacks and better extension choices.
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. This project
+follows the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.md). Notable changes are
+listed in the [changelog](CHANGELOG.md).
+
+## Security
+
+Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
+
+## License
+
+Released under the [MIT License](LICENSE).
+
+*Visual Studio Code is a trademark of Microsoft Corporation. This project is not affiliated
+with or endorsed by Microsoft.*

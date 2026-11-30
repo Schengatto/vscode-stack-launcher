@@ -1,0 +1,86 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish
+    runs-on: ubuntu-latest
+    env:
+      APP: vscode-stack-launcher
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Test
+        run: go test ./...
+
+      - name: Install go-winres
+        run: go install github.com/tc-hib/go-winres@v0.3.3
+
+      - name: Embed Windows icon and version information
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          numeric_version="${version%%-*}.0"
+          go-winres simply \
+            --arch amd64,arm64 \
+            --out rsrc \
+            --icon assets/icon.png \
+            --manifest gui \
+            --product-name "VS Code Stack Launcher" \
+            --file-description "VS Code Stack Launcher" \
+            --original-filename "$APP.exe" \
+            --copyright "Copyright (c) 2026 Schengatto" \
+            --product-version "$numeric_version" \
+            --file-version "$numeric_version"
+
+      - name: Build archives
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          ldflags="-s -w -X main.version=$version"
+          mkdir -p dist
+          for arch in amd64 arm64; do
+            name="$APP-windows-$arch"
+            mkdir -p "dist/$name"
+            GOOS=windows GOARCH=$arch CGO_ENABLED=0 go build -trimpath \
+              -ldflags "$ldflags -H=windowsgui" -o "dist/$name/$APP.exe" .
+            cp README.md LICENSE "dist/$name/"
+            (cd "dist/$name" && zip -q "../$name.zip" ./*)
+
+            name="$APP-linux-$arch"
+            mkdir -p "dist/$name"
+            GOOS=linux GOARCH=$arch CGO_ENABLED=0 go build -trimpath \
+              -ldflags "$ldflags" -o "dist/$name/$APP" .
+            cp README.md LICENSE "dist/$name/"
+            tar -C dist -czf "dist/$name.tar.gz" "$name"
+          done
+          (cd dist && sha256sum ./*.zip ./*.tar.gz | sed 's| \./| |' > SHA256SUMS)
+
+      - name: Extract release notes
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v heading="## [$version]" '
+            index($0, "## [") == 1 { printing = (index($0, heading) == 1); next }
+            printing
+          ' CHANGELOG.md > release-notes.md
+          if [ ! -s release-notes.md ]; then
+            echo "See [CHANGELOG.md](CHANGELOG.md) for details." > release-notes.md
+          fi
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            --title "VS Code Stack Launcher $GITHUB_REF_NAME" \
+            --notes-file release-notes.md \
+            dist/*.zip dist/*.tar.gz dist/SHA256SUMS

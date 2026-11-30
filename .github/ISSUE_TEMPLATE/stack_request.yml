@@ -1,0 +1,27 @@
+name: New stack or extension change
+description: Propose a new built-in stack, or a change to the extensions of an existing one.
+labels: [stack]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please read [Proposing a new stack](https://github.com/Schengatto/vscode-stack-launcher/blob/main/CONTRIBUTING.md#proposing-a-new-stack) first.
+  - type: input
+    id: stack
+    attributes:
+      label: Stack
+      placeholder: Kotlin + Ktor
+    validations:
+      required: true
+  - type: textarea
+    id: extensions
+    attributes:
+      label: Extensions
+      description: One extension id per line (for example `golang.go`), with a short reason for each.
+    validations:
+      required: true
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Why should it be built in?
+      description: Who would use it, and why the custom `stacks.conf` is not enough.

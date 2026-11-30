@@ -1,0 +1,6 @@
+/dist/
+/vscode-stack-launcher
+*.exe
+*.syso
+/winres/
+.tmp/

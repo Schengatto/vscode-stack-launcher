@@ -1,0 +1,25 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-11-30
+
+First public release.
+
+### Added
+
+- Launcher that opens VS Code with the Default profile or with a profile dedicated to a development stack.
+- Built-in stacks: TypeScript + Node + React, TypeScript + Angular, Java, Java + Spring Boot, Python, C / C++, Go, Rust, C# / .NET and PHP, each with a curated extension set.
+- Native Win32 window on Windows; zenity or kdialog dialogs on Linux, with a text menu as fallback.
+- Command line interface: `--sync`, `--dry-run`, `--list`, `--tui`, `--install`, `--init-config` and `--version`.
+- Custom stacks and extension sets through a plain-text `stacks.conf`.
+- Support for VS Code, VS Code Insiders, VSCodium, and the Snap and Flatpak builds on Linux.
+- Release archives for Windows (x64, ARM64) and Linux (x86-64, ARM64).
+
+[Unreleased]: https://github.com/Schengatto/vscode-stack-launcher/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Schengatto/vscode-stack-launcher/releases/tag/v0.1.0

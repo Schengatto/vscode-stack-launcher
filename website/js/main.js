@@ -114,6 +114,12 @@ function updateHeroDownload(platform) {
   heroDownload.querySelector(".hero-download-label").textContent = download.label;
 }
 
+function promoteDetectedDownload(platform) {
+  const detectedCardButton = document.querySelector(`.download-card[data-platform="${platform}"] .btn`);
+  if (!detectedCardButton) return;
+  detectedCardButton.classList.replace("btn-secondary", "btn-primary");
+}
+
 function showReleaseVersion(tagName) {
   if (typeof tagName !== "string" || tagName.length === 0) return;
   document.querySelectorAll(".release-version").forEach((versionBadge) => {
@@ -136,5 +142,7 @@ async function loadLatestReleaseVersion() {
 initThemeToggle();
 initMobileMenu();
 initFadeIn();
-updateHeroDownload(detectPlatform());
+const detectedPlatform = detectPlatform();
+updateHeroDownload(detectedPlatform);
+promoteDetectedDownload(detectedPlatform);
 loadLatestReleaseVersion();

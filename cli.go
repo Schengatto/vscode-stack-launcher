@@ -21,8 +21,8 @@ Options:
   --sync         reinstall / update the extensions of the selected profile
   --dry-run      print the VS Code commands instead of running them
   --init-config  create an editable stacks.conf in your user folder
-  --install      add the launcher to the Start menu / application menu
-  --tui          use the text menu instead of dialogs (Linux)
+  --install      add the launcher to the Start menu / application menu / ~/Applications
+  --tui          use the text menu instead of dialogs (Linux, macOS)
   --version      print the version
   --help         show this help
 

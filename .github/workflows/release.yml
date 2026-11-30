@@ -42,7 +42,7 @@ jobs:
             --product-name "VS Code Stack Launcher" \
             --file-description "VS Code Stack Launcher" \
             --original-filename "$APP.exe" \
-            --copyright "Copyright (c) 2026 Schengatto" \
+            --copyright "Copyright (c) 2026 Enrico Schintu (Schengatto)" \
             --product-version "$numeric_version" \
             --file-version "$numeric_version"
 
@@ -97,6 +97,13 @@ jobs:
             name="$APP-linux-$arch"
             mkdir -p "dist/$name"
             GOOS=linux GOARCH=$arch CGO_ENABLED=0 go build -trimpath \
+              -ldflags "$ldflags" -o "dist/$name/$APP" .
+            cp README.md LICENSE "dist/$name/"
+            tar -C "dist/$name" -czf "dist/$name.tar.gz" "$APP" README.md LICENSE
+
+            name="$APP-macos-$arch"
+            mkdir -p "dist/$name"
+            GOOS=darwin GOARCH=$arch CGO_ENABLED=0 go build -trimpath \
               -ldflags "$ldflags" -o "dist/$name/$APP" .
             cp README.md LICENSE "dist/$name/"
             tar -C "dist/$name" -czf "dist/$name.tar.gz" "$APP" README.md LICENSE

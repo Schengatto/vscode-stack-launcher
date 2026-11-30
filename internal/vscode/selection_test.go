@@ -35,6 +35,38 @@ func TestCommandLineLauncherForExecutableWithoutBinKeepsSelection(t *testing.T) 
 	}
 }
 
+func appBundleBinFolder(appBundle string) string {
+	return filepath.Join(appBundle, "Contents", "Resources", "app", "bin")
+}
+
+func TestCommandLineLauncherForAppBundlePicksTheBundledLauncher(t *testing.T) {
+	appBundle := filepath.Join(t.TempDir(), "Visual Studio Code.app")
+	launcher := filepath.Join(appBundleBinFolder(appBundle), "code")
+	writeEmptyFile(t, launcher)
+	if got := CommandLineLauncherFor(appBundle); got != launcher {
+		t.Errorf("got %q, want %q", got, launcher)
+	}
+}
+
+func TestCommandLineLauncherForAppBundleWithTrailingSlashPicksTheFirstLauncherFound(t *testing.T) {
+	appBundle := filepath.Join(t.TempDir(), "VSCodium.APP")
+	launcher := filepath.Join(appBundleBinFolder(appBundle), "codium")
+	writeEmptyFile(t, launcher)
+	if got := CommandLineLauncherFor(appBundle + "/"); got != launcher {
+		t.Errorf("got %q, want %q", got, launcher)
+	}
+}
+
+func TestCommandLineLauncherForAppBundleWithoutLauncherKeepsSelection(t *testing.T) {
+	appBundle := filepath.Join(t.TempDir(), "Visual Studio Code.app") + "/"
+	if err := os.MkdirAll(appBundleBinFolder(appBundle), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if got := CommandLineLauncherFor(appBundle); got != appBundle {
+		t.Errorf("got %q, want %q", got, appBundle)
+	}
+}
+
 func TestCommandLineLauncherForNonExecutableKeepsSelection(t *testing.T) {
 	selected := filepath.Join(t.TempDir(), "code")
 	if got := CommandLineLauncherFor(selected); got != selected {

@@ -8,13 +8,15 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"runtime"
 	"strings"
 )
 
 const (
-	zenityTool   = "zenity"
-	kdialogTool  = "kdialog"
-	textMenuTool = ""
+	zenityTool    = "zenity"
+	kdialogTool   = "kdialog"
+	osascriptTool = "osascript"
+	textMenuTool  = ""
 )
 
 var (
@@ -33,20 +35,32 @@ func ShowFatal(err error) {
 		_ = exec.Command(zenityTool, "--error", "--title="+windowTitle, "--text="+escapeMarkup(err.Error())).Run()
 	case kdialogTool:
 		_ = exec.Command(kdialogTool, "--title", windowTitle, "--error", err.Error()).Run()
+	case osascriptTool:
+		showAppleScriptError(err.Error())
 	}
 	os.Exit(1)
 }
 
 func detectDialogTool(forceTextMenu bool) string {
-	if forceTextMenu || !hasGraphicalDisplay() {
+	if forceTextMenu {
 		return textMenuTool
 	}
-	for _, tool := range []string{zenityTool, kdialogTool} {
+	for _, tool := range candidateDialogTools() {
 		if _, err := exec.LookPath(tool); err == nil {
 			return tool
 		}
 	}
 	return textMenuTool
+}
+
+func candidateDialogTools() []string {
+	if runtime.GOOS == "darwin" {
+		return []string{osascriptTool}
+	}
+	if !hasGraphicalDisplay() {
+		return nil
+	}
+	return []string{zenityTool, kdialogTool}
 }
 
 func hasGraphicalDisplay() bool {

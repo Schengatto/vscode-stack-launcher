@@ -269,6 +269,11 @@ listed in the [changelog](CHANGELOG.md).
 
 Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
 
+## Author
+
+Created and maintained by **Enrico Schintu** ([@Schengatto](https://github.com/Schengatto)),
+[enricoschintu.com](https://enricoschintu.com).
+
 ## License
 
 Released under the [MIT License](LICENSE).

@@ -41,7 +41,7 @@ jobs:
             --product-name "VS Code Stack Launcher" \
             --file-description "VS Code Stack Launcher" \
             --original-filename "$APP.exe" \
-            --copyright "Copyright (c) 2026 Schengatto" \
+            --copyright "Copyright (c) 2026 Enrico Schintu (Schengatto)" \
             --product-version "$numeric_version" \
             --file-version "$numeric_version"
 

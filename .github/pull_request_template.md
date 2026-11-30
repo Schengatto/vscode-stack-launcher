@@ -5,8 +5,8 @@
 ## Checklist
 
 - [ ] `gofmt -l .` prints nothing
-- [ ] `go vet ./...` and `GOOS=windows go vet ./...` pass
+- [ ] `go vet ./...`, `GOOS=windows go vet ./...` and `GOOS=darwin go vet ./...` pass
 - [ ] `go test ./...` passes, and new behaviour is covered by tests
 - [ ] The README is updated if the change is visible to users (new stack, flag or option)
 - [ ] The `Unreleased` section of `CHANGELOG.md` describes the change
-- [ ] Changes to the Windows window were tried on a real Windows machine (or not applicable)
+- [ ] Changes to the Windows window or the macOS dialogs were tried on a real machine (or not applicable)

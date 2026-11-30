@@ -65,6 +65,13 @@ jobs:
               -ldflags "$ldflags" -o "dist/$name/$APP" .
             cp README.md LICENSE "dist/$name/"
             tar -C "dist/$name" -czf "dist/$name.tar.gz" "$APP" README.md LICENSE
+
+            name="$APP-macos-$arch"
+            mkdir -p "dist/$name"
+            GOOS=darwin GOARCH=$arch CGO_ENABLED=0 go build -trimpath \
+              -ldflags "$ldflags" -o "dist/$name/$APP" .
+            cp README.md LICENSE "dist/$name/"
+            tar -C "dist/$name" -czf "dist/$name.tar.gz" "$APP" README.md LICENSE
           done
           (cd dist && sha256sum ./*.zip ./*.tar.gz | sed 's| \./| |' > SHA256SUMS)
 

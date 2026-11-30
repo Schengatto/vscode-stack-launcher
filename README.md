@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Pick a stack, get a ready-to-code VS Code window.</strong><br>
-  A tiny, dependency-free launcher for Windows and Linux.<br>
+  A tiny, dependency-free launcher for Windows, macOS and Linux.<br>
   <a href="https://schengatto.github.io/vscode-stack-launcher/">Website</a> ·
   <a href="https://github.com/Schengatto/vscode-stack-launcher/releases/latest">Download</a>
 </p>
@@ -66,7 +66,7 @@ your C++ builds, and every window starts fast and clean.
 - **One launcher, many stacks.** Choose the Default profile or a stack-specific one from a small native window, a text menu or the command line.
 - **Batteries included.** Each stack ships with a curated extension set: language servers, linters, formatters, debuggers and test explorers.
 - **A single executable.** About 2 MB, no installer, no runtime: nothing else to install (no Go, .NET, Python or Node.js). The stack definitions are built in.
-- **Native look and feel.** A real Win32 window on Windows, with no console flashing; zenity or kdialog dialogs on Linux, with a text menu as fallback.
+- **Native look and feel.** A real Win32 window on Windows, with no console flashing; native AppleScript dialogs on macOS; zenity or kdialog dialogs on Linux, with a text menu as fallback.
 - **Isolated profiles.** Built on [VS Code Profiles](https://code.visualstudio.com/docs/editor/profiles), so the extensions and settings of one stack never leak into another.
 - **Idempotent setup.** Extensions are installed only on the first launch, or when you change the stack definition.
 - **Remembers your work.** The last folder opened with each stack is pre-filled next time.
@@ -81,12 +81,16 @@ Get the latest version from the [Releases page](https://github.com/Schengatto/vs
 |----------|------|
 | Windows 10/11 (x64) | `vscode-stack-launcher-windows-amd64.zip` |
 | Windows 11 on ARM | `vscode-stack-launcher-windows-arm64.zip` |
+| macOS 11+ (Apple silicon) | `vscode-stack-launcher-macos-arm64.tar.gz` |
+| macOS 11+ (Intel) | `vscode-stack-launcher-macos-amd64.tar.gz` |
 | Linux (x86-64) | `vscode-stack-launcher-linux-amd64.tar.gz` |
 | Linux (ARM64) | `vscode-stack-launcher-linux-arm64.tar.gz` |
 
 **Requirements:** VS Code 1.80 or later with the `code` command available, which is the
-default with the official installers. On Linux, `zenity` (GNOME and most desktops) or
-`kdialog` (KDE) enables the graphical dialogs; without them the launcher uses a text menu.
+default with the official installers. On macOS the launcher also finds VS Code, Insiders and
+VSCodium in `/Applications` without the `code` command. On Linux, `zenity` (GNOME and most
+desktops) or `kdialog` (KDE) enables the graphical dialogs; without them the launcher uses a
+text menu.
 
 ## Getting started
 
@@ -104,6 +108,21 @@ default with the official installers. On Linux, `zenity` (GNOME and most desktop
 
 > The executable is not code-signed yet, so Windows SmartScreen may warn you the first
 > time. Choose **More info → Run anyway**, or build it yourself from source.
+
+### macOS
+
+```bash
+tar -xzf vscode-stack-launcher-macos-arm64.tar.gz   # Intel Macs: macos-amd64
+mkdir -p ~/.local/bin && mv vscode-stack-launcher ~/.local/bin/
+~/.local/bin/vscode-stack-launcher --install        # creates ~/Applications/VS Code Stack Launcher.app
+```
+
+Then open **VS Code Stack Launcher** from Launchpad or Spotlight, and keep it in the Dock if
+you like. The app calls the executable where you put it, so run `--install` again if you move it.
+
+> The executable is not notarized yet. If macOS says it cannot verify the developer, run
+> `xattr -d com.apple.quarantine ~/.local/bin/vscode-stack-launcher` once, or build it yourself
+> from source.
 
 ### Linux
 
@@ -135,8 +154,8 @@ vscode-stack-launcher java . --dry-run      # print the VS Code commands without
 | `--sync` | Reinstall / update the extensions of the selected profile |
 | `--dry-run` | Print the VS Code commands instead of running them |
 | `--init-config` | Create an editable `stacks.conf` in your user folder |
-| `--install` | Add the launcher to the Start menu (Windows) or application menu (Linux) |
-| `--tui` | Use the text menu instead of dialogs (Linux) |
+| `--install` | Add the launcher to the Start menu (Windows), `~/Applications` (macOS) or application menu (Linux) |
+| `--tui` | Use the text menu instead of dialogs (macOS, Linux) |
 | `--version`, `--help` | Print the version or the help |
 
 ## Built-in stacks
@@ -173,6 +192,7 @@ This creates an editable copy of the built-in configuration in your user folder:
 | Platform | Location |
 |----------|----------|
 | Windows | `%APPDATA%\vscode-stack-launcher\stacks.conf` |
+| macOS | `~/Library/Application Support/vscode-stack-launcher/stacks.conf` |
 | Linux | `~/.config/vscode-stack-launcher/stacks.conf` (honours `$XDG_CONFIG_HOME`) |
 
 The format is a simple INI-style file:
@@ -222,8 +242,9 @@ changes the settings of your existing profiles.
 
 **"VS Code was not found"**
 : The launcher looks for VS Code on the `PATH` and in the default install folders. If it finds
-  nothing, the graphical launcher asks you to select `Code.exe` (or `code.cmd`) and saves the
-  choice as `code_command` in your `stacks.conf`, so it asks only once. From the command line,
+  nothing, the graphical launcher asks you to select `Code.exe` (or `code.cmd`) on Windows, or the
+  VS Code app on macOS, and saves the choice as `code_command` in your `stacks.conf`, so it
+  asks only once. From the command line,
   make sure `code --version` works in a new terminal or set `code_command` in `stacks.conf`.
 
 **The Default entry opens a stack profile**
@@ -248,8 +269,11 @@ git clone https://github.com/Schengatto/vscode-stack-launcher.git
 cd vscode-stack-launcher
 go test ./...
 
-# Linux
+# Linux or macOS
 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o vscode-stack-launcher .
+
+# macOS from any OS (use GOARCH=amd64 for Intel Macs)
+GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o vscode-stack-launcher .
 
 # Windows (from any OS): -H=windowsgui hides the console window
 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H=windowsgui" -o vscode-stack-launcher.exe .

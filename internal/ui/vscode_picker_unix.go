@@ -28,6 +28,8 @@ func pickVSCodeExecutable(tool string) (string, error) {
 		return dialogOutput(exec.Command(zenityTool, "--file-selection", "--title="+vscodePickerTitle, "--filename="+home+"/"))
 	case kdialogTool:
 		return dialogOutput(exec.Command(kdialogTool, "--title", vscodePickerTitle, "--getopenfilename", home))
+	case osascriptTool:
+		return appleScriptPickVSCode()
 	default:
 		fmt.Fprint(os.Stderr, "VS Code was not found. Path to its executable: ")
 		return readInputLine()

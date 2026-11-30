@@ -7,18 +7,30 @@ import (
 	"github.com/Schengatto/vscode-stack-launcher/internal/fsutil"
 )
 
-var commandLineLaunchers = []string{"code.cmd", "code-insiders.cmd", "codium.cmd"}
+var (
+	windowsCommandLineLaunchers   = []string{"code.cmd", "code-insiders.cmd", "codium.cmd"}
+	appBundleCommandLineLaunchers = []string{"code", "code-insiders", "codium"}
+)
 
 func CommandLineLauncherFor(selectedPath string) string {
-	if !strings.EqualFold(filepath.Ext(selectedPath), ".exe") {
-		return selectedPath
+	if strings.EqualFold(filepath.Ext(selectedPath), ".exe") {
+		binFolder := filepath.Join(filepath.Dir(selectedPath), "bin")
+		return firstRegularFileIn(binFolder, windowsCommandLineLaunchers, selectedPath)
 	}
-	binFolder := filepath.Join(filepath.Dir(selectedPath), "bin")
-	for _, launcher := range commandLineLaunchers {
-		candidate := filepath.Join(binFolder, launcher)
+	appBundle := strings.TrimRight(selectedPath, "/")
+	if strings.EqualFold(filepath.Ext(appBundle), ".app") {
+		binFolder := filepath.Join(appBundle, "Contents", "Resources", "app", "bin")
+		return firstRegularFileIn(binFolder, appBundleCommandLineLaunchers, selectedPath)
+	}
+	return selectedPath
+}
+
+func firstRegularFileIn(folder string, fileNames []string, fallback string) string {
+	for _, fileName := range fileNames {
+		candidate := filepath.Join(folder, fileName)
 		if fsutil.IsRegularFile(candidate) {
 			return candidate
 		}
 	}
-	return selectedPath
+	return fallback
 }

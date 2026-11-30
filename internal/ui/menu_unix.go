@@ -16,6 +16,8 @@ func menu(tool, text string, keyLabelPairs []string) (string, error) {
 		return zenityMenu(text, keyLabelPairs)
 	case kdialogTool:
 		return kdialogMenu(text, keyLabelPairs)
+	case osascriptTool:
+		return appleScriptMenu(text, keyLabelPairs)
 	default:
 		return textMenu(text, keyLabelPairs)
 	}

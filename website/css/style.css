@@ -499,7 +499,7 @@ code {
 .platform-grid,
 .download-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
 }
 
@@ -804,7 +804,9 @@ code {
 @media (max-width: 960px) {
   .hero-grid,
   .split,
-  .usage-grid {
+  .usage-grid,
+  .platform-grid,
+  .download-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 

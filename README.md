@@ -269,6 +269,30 @@ listed in the [changelog](CHANGELOG.md).
 
 Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
 
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by
+[SignPath Foundation](https://signpath.org).
+
+Windows executables are built from this repository by the
+[release workflow](.github/workflows/release.yml) on GitHub-hosted runners and signed only after
+manual approval of each signing request. The signing configuration is in
+[.signpath/](.signpath/).
+
+Team roles:
+
+- Committers and reviewers: [Enrico Schintu (@Schengatto)](https://github.com/Schengatto)
+- Approvers: [Enrico Schintu (@Schengatto)](https://github.com/Schengatto)
+
+Changes from contributors without commit rights are reviewed before they are merged.
+
+### Privacy
+
+This program will not transfer any information to other networked systems unless specifically
+requested by the user. Installing the extensions of a stack runs the VS Code command line, which
+downloads them from the Visual Studio Marketplace under the
+[Microsoft Privacy Statement](https://privacy.microsoft.com/privacystatement).
+
 ## License
 
 Released under the [MIT License](LICENSE).

@@ -6,7 +6,9 @@
 
 <p align="center">
   <strong>Pick a stack, get a ready-to-code VS Code window.</strong><br>
-  A tiny, dependency-free launcher for Windows and Linux.
+  A tiny, dependency-free launcher for Windows and Linux.<br>
+  <a href="https://schengatto.github.io/vscode-stack-launcher/">Website</a> ·
+  <a href="https://github.com/Schengatto/vscode-stack-launcher/releases/latest">Download</a>
 </p>
 
 <p align="center">

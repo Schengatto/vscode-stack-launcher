@@ -6,157 +6,122 @@
 package main
 
 import (
-	"errors"
 	"fmt"
 	"os"
 	"strings"
+
+	"github.com/Schengatto/vscode-stack-launcher/internal/config"
+	"github.com/Schengatto/vscode-stack-launcher/internal/console"
+	"github.com/Schengatto/vscode-stack-launcher/internal/launcher"
+	"github.com/Schengatto/vscode-stack-launcher/internal/shortcut"
+	"github.com/Schengatto/vscode-stack-launcher/internal/ui"
 )
 
-// version is set at build time with -ldflags "-X main.version=...".
 var version = "dev"
-
-type options struct {
-	Sync, DryRun, List, TUI, Install, InitConfig, Help, Version bool
-	Args                                                        []string
-}
-
-func (o options) interactive() bool {
-	return len(o.Args) == 0 && !o.List && !o.Install && !o.InitConfig && !o.Help && !o.Version
-}
-
-func parseArgs(argv []string) (options, error) {
-	var o options
-	for _, a := range argv {
-		if !strings.HasPrefix(a, "-") || a == "-" {
-			o.Args = append(o.Args, a)
-			continue
-		}
-		switch strings.ToLower(strings.TrimLeft(a, "-")) {
-		case "sync":
-			o.Sync = true
-		case "dry-run", "dryrun":
-			o.DryRun = true
-		case "list":
-			o.List = true
-		case "tui":
-			o.TUI = true
-		case "install":
-			o.Install = true
-		case "init-config", "initconfig":
-			o.InitConfig = true
-		case "version", "v":
-			o.Version = true
-		case "help", "h", "?":
-			o.Help = true
-		default:
-			return o, fmt.Errorf("unknown option %q (see --help)", a)
-		}
-	}
-	if len(o.Args) > 2 {
-		return o, errors.New("too many arguments (see --help)")
-	}
-	return o, nil
-}
-
-const usage = `VS Code Stack Launcher %s
-
-Usage:
-  vscode-stack-launcher                    open the launcher
-  vscode-stack-launcher <stack> [folder]   open a stack directly
-  vscode-stack-launcher --list             list the available stacks
-
-Options:
-  --sync         reinstall / update the extensions of the selected profile
-  --dry-run      print the VS Code commands instead of running them
-  --init-config  create an editable stacks.conf in your user folder
-  --install      add the launcher to the Start menu / application menu
-  --tui          use the text menu instead of dialogs (Linux)
-  --version      print the version
-  --help         show this help
-
-Configuration is read from the first stacks.conf found in:
-  %s
-`
 
 func main() {
 	opts, err := parseArgs(os.Args[1:])
 	if err != nil || !opts.interactive() {
-		attachParentConsole()
+		console.AttachToParent()
 	}
 	if err != nil {
 		fail(err)
 	}
-
-	switch {
-	case opts.Help:
-		fmt.Printf(usage, version, strings.Join(append(configCandidates(), "(built-in defaults)"), "\n  "))
+	if opts.Help {
+		printUsage()
 		return
-	case opts.Version:
+	}
+	if opts.Version {
 		fmt.Println(version)
 		return
 	}
-
-	cfg, err := loadConfig()
+	reportFatal := fatalReporter(opts)
+	cfg, err := config.Load()
 	if err != nil {
-		if opts.interactive() {
-			showFatal(err)
-		}
-		fail(err)
+		reportFatal(err)
 	}
-
-	switch {
-	case opts.List:
-		for _, s := range cfg.Stacks {
-			fmt.Printf("%-16s %s\n", s.ID, s.Name)
-		}
-	case opts.InitConfig:
-		path, err := ensureUserConfig()
-		if err != nil {
-			fail(err)
-		}
-		fmt.Println("Edit your stacks here:", path)
-	case opts.Install:
-		if err := installShortcut(); err != nil {
-			fail(err)
-		}
-	case len(opts.Args) > 0:
-		if err := launchDirect(cfg, opts); err != nil {
-			fail(err)
-		}
-	default:
-		if err := runInteractive(cfg, opts); err != nil {
-			showFatal(err)
-		}
+	if err := runSelectedMode(cfg, opts); err != nil {
+		reportFatal(err)
 	}
 }
 
-func launchDirect(cfg *Config, opts options) error {
-	st := cfg.Find(opts.Args[0])
-	if st == nil {
+func fatalReporter(opts options) func(error) {
+	if opts.interactive() {
+		return ui.ShowFatal
+	}
+	return fail
+}
+
+func runSelectedMode(cfg *config.Config, opts options) error {
+	switch {
+	case opts.List:
+		printStacks(cfg)
+		return nil
+	case opts.InitConfig:
+		return initUserConfig()
+	case opts.Install:
+		return shortcut.Install()
+	case len(opts.Args) > 0:
+		return launchDirect(cfg, opts)
+	default:
+		return ui.RunInteractive(cfg, ui.Options{ForceTextMenu: opts.TUI, ForceSync: opts.Sync})
+	}
+}
+
+func printStacks(cfg *config.Config) {
+	for _, stack := range cfg.Stacks {
+		fmt.Printf("%-16s %s\n", stack.ID, stack.Name)
+	}
+}
+
+func initUserConfig() error {
+	path, err := config.EnsureUserConfig()
+	if err != nil {
+		return err
+	}
+	fmt.Println("Edit your stacks here:", path)
+	return nil
+}
+
+func launchDirect(cfg *config.Config, opts options) error {
+	stack := cfg.FindStack(opts.Args[0])
+	if stack == nil {
 		return fmt.Errorf("unknown stack %q, use --list to see the available stacks", opts.Args[0])
 	}
-	folder := ""
-	if len(opts.Args) > 1 {
-		folder = opts.Args[1]
-	}
-	plan, err := NewPlan(cfg, st, folder, opts.Sync)
+	plan, err := launcher.NewPlan(cfg, stack, folderArgument(opts.Args), opts.Sync)
 	if err != nil {
 		return err
 	}
 	if opts.DryRun {
-		if plan.NeedsInstall {
-			fmt.Println("[dry-run]", strings.Join(plan.InstallCommand(), " "))
-		}
-		fmt.Println("[dry-run]", strings.Join(plan.OpenCommand(), " "))
+		printDryRun(plan)
 		return nil
 	}
-	if plan.NeedsInstall {
-		fmt.Fprintf(os.Stderr, "Installing %d extensions into the %q profile...\n", len(plan.Exts), st.Profile)
-		if err := plan.Install(); err != nil {
-			return err
-		}
+	if err := installExtensionsIfNeeded(plan); err != nil {
+		return err
 	}
 	return plan.Open()
+}
+
+func folderArgument(args []string) string {
+	if len(args) > 1 {
+		return args[1]
+	}
+	return ""
+}
+
+func printDryRun(plan *launcher.Plan) {
+	if plan.NeedsInstall {
+		fmt.Println("[dry-run]", strings.Join(plan.InstallCommand(), " "))
+	}
+	fmt.Println("[dry-run]", strings.Join(plan.OpenCommand(), " "))
+}
+
+func installExtensionsIfNeeded(plan *launcher.Plan) error {
+	if !plan.NeedsInstall {
+		return nil
+	}
+	fmt.Fprintf(os.Stderr, "Installing %d extensions into the %q profile...\n", len(plan.Extensions), plan.Stack.Profile)
+	return plan.Install()
 }
 
 func fail(err error) {

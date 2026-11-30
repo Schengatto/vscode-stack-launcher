@@ -156,7 +156,7 @@ EditorConfig, GitLens, Error Lens, Todo Tree, DotENV, YAML and Docker.
 | C# / .NET | `DotNet` | C# Dev Kit, REST Client |
 | PHP | `PHP` | PHP Intelephense, PHP Debug (Xdebug), PHP DocBlocker, PHP Namespace Resolver |
 
-The exact extension ids are listed in [`stacks.conf`](stacks.conf).
+The exact extension ids are listed in [`stacks.conf`](assets/stacks.conf).
 
 ## Customizing the stacks
 

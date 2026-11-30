@@ -18,7 +18,7 @@ Open an issue and include:
 
 ## Proposing a new stack
 
-Stacks are defined in [`stacks.conf`](stacks.conf), which is built into the executable.
+Stacks are defined in [`assets/stacks.conf`](assets/stacks.conf), which is built into the executable.
 A good stack:
 
 - targets a language or framework that many developers use;
@@ -32,14 +32,21 @@ Please update the *Built-in stacks* table in the README in the same pull request
 
 The launcher is written in Go with **no third-party dependencies**, and it should stay that way.
 
-| File | Purpose |
+| Path | Purpose |
 |------|---------|
-| `main.go` | Command line parsing and entry point |
-| `config.go` | `stacks.conf` lookup and parsing |
-| `launcher.go` | Launch plan: extension installation and opening VS Code |
-| `ui_windows.go` | Native Win32 launcher window |
-| `ui_unix.go` | zenity / kdialog dialogs and text menu |
-| `proc_*.go` | Platform-specific process handling |
+| `main.go`, `cli.go` | Entry point and command line parsing |
+| `assets/` | Built-in `stacks.conf` and the application icon |
+| `internal/config/` | `stacks.conf` lookup and parsing |
+| `internal/launcher/` | Launch plan: extension installation and opening VS Code |
+| `internal/vscode/` | Locating the VS Code command |
+| `internal/state/` | Remembered folders and installed extension sets |
+| `internal/process/` | Platform-specific process handling |
+| `internal/ui/` | Native Win32 launcher window (`*_windows.go`), zenity / kdialog dialogs and text menu (`*_unix.go`) |
+| `internal/shortcut/` | Start menu shortcut / desktop entry installation |
+| `internal/console/` | Attaching the Windows GUI executable to the parent console |
+| `internal/fsutil/` | Small file system helpers |
+
+Keep every Go file under 180 lines and nesting shallow: split by responsibility into a new file or package instead.
 
 Before opening a pull request, make sure that:
 

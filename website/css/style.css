@@ -373,7 +373,8 @@ code {
   position: relative;
   width: 100%;
   max-width: 480px;
-  margin-top: -12px;
+  margin-top: 16px;
+  translate: -40px 0;
   box-shadow: var(--shadow);
 }
 
@@ -445,30 +446,19 @@ code {
   list-style: none;
   margin: 0;
   padding: 0;
-}
-
-.feature {
   display: grid;
-  grid-template-columns: 20px minmax(0, 1fr);
-  column-gap: 16px;
-  padding: 22px 0;
-  border-top: 1px solid var(--border);
-}
-
-.feature:first-child {
-  padding-top: 0;
-  border-top: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px 32px;
 }
 
 .feature svg {
-  grid-row: span 2;
-  margin-top: 2px;
-  color: var(--text);
+  margin-bottom: 12px;
+  color: var(--text-secondary);
 }
 
 .feature h3 {
   font-size: 1.05rem;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
 }
 
 .feature p {
@@ -494,7 +484,7 @@ code {
 
 .stack-default {
   grid-column: span 2;
-  border-style: dashed;
+  background: var(--accent-tint);
   border-color: var(--border-strong);
 }
 
@@ -526,11 +516,66 @@ code {
   font-size: 0.9rem;
 }
 
-.platform-grid,
-.download-grid {
+.platform-tabs {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
+}
+
+.tab-list {
+  display: none;
+}
+
+.js .platform-tabs {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  max-width: 760px;
+}
+
+.js .tab-list {
+  display: inline-flex;
+  justify-self: start;
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.tab-list button {
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 6px 16px;
+  cursor: pointer;
+  transition: color 0.2s var(--ease), background-color 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+
+.tab-list button:hover {
+  color: var(--text);
+}
+
+.tab-list button[aria-selected="true"] {
+  color: var(--text);
+  background: var(--surface-raised);
+  border-color: var(--border-strong);
+}
+
+.js .tab-panel h3 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.tab-panel[hidden] {
+  display: none;
 }
 
 .panel {
@@ -620,15 +665,13 @@ code {
 
 .options {
   margin: 0;
-  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 48px;
 }
 
-.options div {
-  display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
-  gap: 4px 24px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--border);
+.options dt {
+  margin-bottom: 4px;
 }
 
 .locations {
@@ -703,19 +746,51 @@ code {
   color: var(--text-secondary);
 }
 
+.download-list {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
 .download-card {
+  display: grid;
+  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+  gap: 24px 48px;
+  padding: 32px;
+}
+
+.download-card + .download-card {
+  border-top: 1px solid var(--border);
+}
+
+.download-get,
+.download-how {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 14px;
+  gap: 12px;
+  min-width: 0;
 }
 
 .download-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.2rem;
   margin-bottom: 4px;
 }
 
 .download-card .btn {
   width: 100%;
+}
+
+.download-how li {
+  color: var(--text-secondary);
+}
+
+.download-card :not(.snippet) > code {
+  display: inline-block;
+  max-width: 100%;
 }
 
 .alt-link {
@@ -734,8 +809,6 @@ code {
 
 .snippet {
   width: 100%;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
   background: var(--code-bg);
   border: 1px solid var(--code-border);
   border-radius: 8px;
@@ -744,10 +817,6 @@ code {
 
 .card-note {
   font-size: 0.88rem;
-  color: var(--text-muted);
-}
-
-.panel .card-note {
   color: var(--text-muted);
 }
 
@@ -840,8 +909,8 @@ code {
   .hero-grid,
   .split,
   .usage-grid,
-  .platform-grid,
-  .download-grid {
+  .platform-tabs,
+  .download-card {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -850,7 +919,7 @@ code {
   }
 
   .hero-terminal {
-    margin-top: 16px;
+    translate: none;
     box-shadow: none;
   }
 
@@ -875,9 +944,13 @@ code {
 }
 
 @media (max-width: 700px) {
-  .platform-grid,
-  .download-grid {
+  .feature-list,
+  .options {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .download-card {
+    padding: 24px 20px;
   }
 
   .section {
@@ -894,8 +967,7 @@ code {
 }
 
 @media (max-width: 560px) {
-  .stack-grid,
-  .options div {
+  .stack-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 

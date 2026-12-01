@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   release:
@@ -45,17 +46,51 @@ jobs:
             --product-version "$numeric_version" \
             --file-version "$numeric_version"
 
+      - name: Build Windows executables
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          for arch in amd64 arm64; do
+            GOOS=windows GOARCH=$arch CGO_ENABLED=0 go build -trimpath \
+              -ldflags "-s -w -X main.version=$version -H=windowsgui" \
+              -o "dist/windows/$APP-windows-$arch.exe" .
+          done
+
+      - name: Upload unsigned Windows executables
+        id: upload-unsigned-windows
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-windows-executables
+          path: dist/windows/*.exe
+          if-no-files-found: error
+
+      - name: Sign Windows executables with SignPath
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'vscode-stack-launcher' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          github-artifact-id: ${{ steps.upload-unsigned-windows.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: dist/windows-signed
+
+      - name: Replace unsigned Windows executables with the signed ones
+        if: vars.SIGNPATH_ORGANIZATION_ID != ''
+        run: mv -f dist/windows-signed/*.exe dist/windows/
+
       - name: Build archives
         run: |
           set -euo pipefail
           version="${GITHUB_REF_NAME#v}"
           ldflags="-s -w -X main.version=$version"
-          mkdir -p dist
           for arch in amd64 arm64; do
             name="$APP-windows-$arch"
             mkdir -p "dist/$name"
-            GOOS=windows GOARCH=$arch CGO_ENABLED=0 go build -trimpath \
-              -ldflags "$ldflags -H=windowsgui" -o "dist/$name/$APP.exe" .
+            cp "dist/windows/$name.exe" "dist/$name/$APP.exe"
             cp README.md LICENSE "dist/$name/"
             (cd "dist/$name" && zip -q "../$name.zip" ./*)
 

@@ -114,6 +114,40 @@ function updateHeroDownload(platform) {
   heroDownload.querySelector(".hero-download-label").textContent = download.label;
 }
 
+function promoteDetectedDownload(platform) {
+  const detectedCardButton = document.querySelector(`.download-card[data-platform="${platform}"] .btn`);
+  if (!detectedCardButton) return;
+  detectedCardButton.classList.replace("btn-secondary", "btn-primary");
+}
+
+function selectPlatformTab(tabs, platform) {
+  tabs.forEach((tab) => {
+    const isSelected = tab.dataset.platform === platform;
+    tab.setAttribute("aria-selected", String(isSelected));
+    tab.tabIndex = isSelected ? 0 : -1;
+    document.getElementById(tab.getAttribute("aria-controls")).hidden = !isSelected;
+  });
+}
+
+function moveTabSelection(tabs, event) {
+  const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+  if (!step) return;
+  const nextTab = tabs[(tabs.indexOf(event.currentTarget) + step + tabs.length) % tabs.length];
+  selectPlatformTab(tabs, nextTab.dataset.platform);
+  nextTab.focus();
+}
+
+function initPlatformTabs(platform) {
+  const tabs = Array.from(document.querySelectorAll('[role="tab"][data-platform]'));
+  if (tabs.length === 0) return;
+  const hasDetectedTab = tabs.some((tab) => tab.dataset.platform === platform);
+  selectPlatformTab(tabs, hasDetectedTab ? platform : tabs[0].dataset.platform);
+  tabs.forEach((tab) => {
+    tab.addEventListener("click", () => selectPlatformTab(tabs, tab.dataset.platform));
+    tab.addEventListener("keydown", (event) => moveTabSelection(tabs, event));
+  });
+}
+
 function showReleaseVersion(tagName) {
   if (typeof tagName !== "string" || tagName.length === 0) return;
   document.querySelectorAll(".release-version").forEach((versionBadge) => {
@@ -136,5 +170,8 @@ async function loadLatestReleaseVersion() {
 initThemeToggle();
 initMobileMenu();
 initFadeIn();
-updateHeroDownload(detectPlatform());
+const detectedPlatform = detectPlatform();
+updateHeroDownload(detectedPlatform);
+promoteDetectedDownload(detectedPlatform);
+initPlatformTabs(detectedPlatform);
 loadLatestReleaseVersion();

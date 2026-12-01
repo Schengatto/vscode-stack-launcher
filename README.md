@@ -20,31 +20,18 @@
 ---
 
 VS Code Stack Launcher opens Visual Studio Code with either your **Default** profile
-or a **profile dedicated to a development stack**: TypeScript + React, Java, Python,
-C++, Go, Rust and more. Each stack profile comes with a curated set of the most popular
+or a **profile dedicated to a development stack**: TypeScript + React, Vue + Nuxt,
+Next.js, NestJS, Java, Python, Go, Rust, mobile with Flutter, React Native and Android,
+and more. Each stack profile comes with a curated set of the most popular
 extensions for that stack, installed automatically the first time you use it.
 
 Your Java tooling stays out of your React projects, your Python linters stay out of
 your C++ builds, and every window starts fast and clean.
 
-```
-┌ VS Code Stack Launcher ───────────────────────┐
-│ Stack / profile                               │
-│ ┌───────────────────────────────────────────┐ │
-│ │ Default (standard profile)                │ │
-│ │ TypeScript + Node + React                 │ │
-│ │ TypeScript + Angular                      │ │
-│ │▌Java + Spring Boot                        │ │
-│ │ Python                                    │ │
-│ │ C / C++                                   │ │
-│ │ ...                                       │ │
-│ └───────────────────────────────────────────┘ │
-│ Project folder                                │
-│ [ C:\dev\orders-service          ] [Browse…]  │
-│ ☐ Reinstall / update the profile extensions   │
-│ [Customize stacks…]          [ Open VS Code ] │
-└───────────────────────────────────────────────┘
-```
+<p align="center">
+  <img src="website/images/launcher-windows.png" width="400" alt="The launcher window on Windows, with the TypeScript + Node + React stack selected">
+  <img src="website/images/launcher-windows-mobile.png" width="400" alt="The launcher window on Windows, scrolled to the mobile stacks, with Flutter / Dart selected">
+</p>
 
 ## Contents
 
@@ -168,6 +155,10 @@ EditorConfig, GitLens, Error Lens, Todo Tree, DotENV, YAML and Docker.
 | Default | *(your Default profile)* | No changes |
 | TypeScript + Node + React | `TS-Node-React` | ESLint, Prettier, Pretty TypeScript Errors, ES7+ React snippets, Auto Rename Tag, Tailwind CSS IntelliSense, Path IntelliSense, npm IntelliSense, Import Cost, Vitest, Playwright, REST Client |
 | TypeScript + Angular | `Angular` | Angular Language Service, Angular Schematics, Angular snippets, ESLint, Prettier, Pretty TypeScript Errors, Path IntelliSense, REST Client |
+| TypeScript + Vue + Nuxt | `Vue-Nuxt` | Vue (Official), Nuxtr, Goto Alias, ESLint, Prettier, Pretty TypeScript Errors, Tailwind CSS IntelliSense, Path IntelliSense, Vitest, REST Client |
+| TypeScript + Next.js | `NextJS` | ESLint, Prettier, Pretty TypeScript Errors, ES7+ React snippets, Auto Rename Tag, Tailwind CSS IntelliSense, Path IntelliSense, Prisma, Vitest, Playwright |
+| TypeScript + NestJS | `NestJS` | ESLint, Prettier, Pretty TypeScript Errors, NestJS snippets, Jest, Prisma, Path IntelliSense, REST Client |
+| TypeScript + React Native | `React-Native` | React Native Tools, Expo Tools, ESLint, Prettier, Pretty TypeScript Errors, ES7+ React snippets, Path IntelliSense, Jest |
 | Java | `Java` | Extension Pack for Java (language support, debugger, test runner, Maven, Gradle, project manager), SonarQube for IDE, REST Client |
 | Java + Spring Boot | `Java-Spring` | Everything in Java, plus the Spring Boot Extension Pack |
 | Python | `Python` | Python, Pylance, Python Debugger, Ruff, Mypy Type Checker, autoDocstring, Jupyter, Even Better TOML, REST Client |
@@ -176,6 +167,8 @@ EditorConfig, GitLens, Error Lens, Todo Tree, DotENV, YAML and Docker.
 | Rust | `Rust` | rust-analyzer, CodeLLDB, Even Better TOML, Dependi |
 | C# / .NET | `DotNet` | C# Dev Kit, REST Client |
 | PHP | `PHP` | PHP Intelephense, PHP Debug (Xdebug), PHP DocBlocker, PHP Namespace Resolver |
+| Flutter / Dart | `Flutter` | Dart, Flutter, Awesome Flutter Snippets, Emulate (Android emulators and iOS simulators) |
+| Android (Kotlin / Java) | `Android` | Kotlin Language (language server, debugger), Kotlin syntax, Extension Pack for Java (with Gradle), Android (debugger), Emulate |
 
 The exact extension ids are listed in [`stacks.conf`](assets/stacks.conf).
 

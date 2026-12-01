@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - macOS support: native AppleScript dialogs, `--install` creates `~/Applications/VS Code Stack Launcher.app`, and VS Code, Insiders and VSCodium are found in `/Applications` and Homebrew folders.
 - When VS Code is not found on macOS, selecting the VS Code app is enough: the launcher uses the `code` command inside the bundle.
 - Release archives for macOS (Apple silicon and Intel).
+- Built-in stacks: TypeScript + Vue + Nuxt, TypeScript + Next.js, TypeScript + NestJS, TypeScript + React Native, Flutter / Dart and Android (Kotlin / Java).
 
 ## [0.1.0] - 2026-11-30
 

@@ -483,7 +483,7 @@ code {
 }
 
 .stack-default {
-  grid-column: span 2;
+  grid-column: 1 / -1;
   background: var(--accent-tint);
   border-color: var(--border-strong);
 }
@@ -902,6 +902,10 @@ code {
 
   .stack-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .stack-default {
+    grid-column: span 2;
   }
 }
 

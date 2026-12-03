@@ -15,7 +15,6 @@ func TestInstallFileManagerEntriesWritesEveryEntry(t *testing.T) {
 		t.Fatal(err)
 	}
 	expectedPaths := []string{
-		filepath.Join(dataHome, "applications", "vscode-stack-launcher-open-folder.desktop"),
 		filepath.Join(dataHome, "nautilus", "scripts", contextMenuTitle),
 		filepath.Join(dataHome, "kio", "servicemenus", "vscode-stack-launcher.desktop"),
 		filepath.Join(dataHome, "nemo", "actions", "vscode-stack-launcher.nemo_action"),

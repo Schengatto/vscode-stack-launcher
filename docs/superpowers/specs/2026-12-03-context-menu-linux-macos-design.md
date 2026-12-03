@@ -32,9 +32,11 @@ the stack/profile.
 
 1. **Generic "Open With" only** (`.desktop` with `MimeType=inode/directory`): works in every
    XDG file manager, but the entry hides in the "Open With" submenu. Too hidden alone.
-2. **Per file manager integrations + generic Open With** (chosen): Nautilus script, Dolphin
-   service menu (kio/servicemenus only), Nemo action, plus the generic Open With entry for every
-   other file manager. Small, static files under the user's data dir; no shared files edited.
+2. **Per file manager integrations** (chosen): Nautilus script, Dolphin service menu
+   (kio/servicemenus only), Nemo action. Small, static files under the user's data dir; no shared
+   files edited. The generic Open With entry of approach 1 was dropped: on distros without a
+   default folder handler a `MimeType=inode/directory` application can become the system default
+   for opening folders (xdg-open, "open containing folder"), even with `NoDisplay=true`.
 3. **Nautilus Python extension** (`nautilus-python`) for a top-level GNOME item: needs an extra
    distro package and differs by Nautilus version. Rejected.
 
@@ -49,7 +51,6 @@ existing `.desktop` entry, only when `ui.HasGraphicalDialogs()`:
 
 | File | Where it shows |
 |------|----------------|
-| `$XDG_DATA_HOME/applications/vscode-stack-launcher-open-folder.desktop` (`NoDisplay=true`, `MimeType=inode/directory;`, `Exec="<exe>" --folder %f`) | "Open With" in every XDG file manager |
 | `$XDG_DATA_HOME/nautilus/scripts/Open with VS Code Stack Launcher` (0755 sh script; first argument or `$PWD`) | Nautilus: right-click > Scripts (selection and background) |
 | `$XDG_DATA_HOME/kio/servicemenus/vscode-stack-launcher.desktop` (0755; the only service menu written, read by KF6 and KF5 >= 5.85, so no duplicate entry) | Dolphin: right-click (folder and background) |
 | `$XDG_DATA_HOME/nemo/actions/vscode-stack-launcher.nemo_action` | Nemo: right-click on folders |

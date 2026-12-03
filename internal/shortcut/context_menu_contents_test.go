@@ -30,15 +30,6 @@ func TestDesktopExecQuotedEscapesPercentAndBackslash(t *testing.T) {
 	}
 }
 
-func TestOpenFolderDesktopEntry(t *testing.T) {
-	requireContains(t, openFolderDesktopEntry("/opt/vsl"),
-		"MimeType=inode/directory;",
-		"NoDisplay=true",
-		`Exec="/opt/vsl" --folder %f`,
-		"Name=VS Code Stack Launcher",
-	)
-}
-
 func TestNautilusScriptUsesSelectionOrCurrentFolder(t *testing.T) {
 	script := nautilusScript("/opt/it's/vsl")
 	if !strings.HasPrefix(script, "#!/bin/sh\n") {

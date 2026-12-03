@@ -19,20 +19,6 @@ func desktopExecQuoted(executable string) string {
 	return `"` + desktopExecEscaper.Replace(executable) + `"`
 }
 
-func openFolderDesktopEntry(executable string) string {
-	return fmt.Sprintf(`[Desktop Entry]
-Type=Application
-Name=VS Code Stack Launcher
-Comment=%s
-Exec=%s --folder %%f
-Icon=vscode-stack-launcher
-MimeType=inode/directory;
-NoDisplay=true
-Terminal=false
-Categories=Development;IDE;
-`, contextMenuTitle, desktopExecQuoted(executable))
-}
-
 func nautilusScript(executable string) string {
 	return "#!/bin/sh\n" +
 		"folder=\"${1:-$PWD}\"\n" +

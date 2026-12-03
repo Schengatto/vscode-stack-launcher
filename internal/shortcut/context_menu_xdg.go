@@ -4,7 +4,6 @@ package shortcut
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 
 	"github.com/Schengatto/vscode-stack-launcher/internal/fsutil"
@@ -18,7 +17,6 @@ type fileManagerEntry struct {
 
 func installFileManagerEntries(dataHome, executable string) ([]string, error) {
 	entries := []fileManagerEntry{
-		{"applications/vscode-stack-launcher-open-folder.desktop", openFolderDesktopEntry(executable), 0o644},
 		{"nautilus/scripts/" + contextMenuTitle, nautilusScript(executable), 0o755},
 		{"kio/servicemenus/vscode-stack-launcher.desktop", dolphinServiceMenu(executable), 0o755},
 		{"nemo/actions/vscode-stack-launcher.nemo_action", nemoAction(executable), 0o644},
@@ -31,7 +29,6 @@ func installFileManagerEntries(dataHome, executable string) ([]string, error) {
 		}
 		writtenPaths = append(writtenPaths, path)
 	}
-	refreshDesktopDatabase(filepath.Join(dataHome, "applications"))
 	return writtenPaths, nil
 }
 
@@ -40,12 +37,4 @@ func writeFileWithMode(path, content string, mode os.FileMode) error {
 		return err
 	}
 	return os.Chmod(path, mode)
-}
-
-func refreshDesktopDatabase(applicationsFolder string) {
-	command, err := exec.LookPath("update-desktop-database")
-	if err != nil {
-		return
-	}
-	_ = exec.Command(command, applicationsFolder).Run()
 }

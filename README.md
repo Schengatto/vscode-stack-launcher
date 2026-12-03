@@ -125,7 +125,8 @@ you like. The app calls the executable where you put it, so run `--install` agai
 
 `--install` also adds a Finder Quick Action: right-click a folder, then **Quick Actions →
 Open with VS Code Stack Launcher**. It works on folders only and opens the first one if you
-select several. If it does not show up, enable it in **System Settings → Extensions → Finder**.
+select several. If it does not show up, enable it in **System Settings → Privacy & Security →
+Extensions → Finder** (macOS 13–14) or **General → Login Items & Extensions** (macOS 15+).
 To remove it, delete `~/Library/Services/Open with VS Code Stack Launcher.workflow`.
 
 > The executable is not notarized yet. If macOS says it cannot verify the developer, run
@@ -143,13 +144,14 @@ vscode-stack-launcher --install   # adds it to your application menu
 When `zenity` or `kdialog` is installed, `--install` also adds **Open with VS Code Stack Launcher**
 to the folder right-click menu of your file manager:
 
-- other file managers: the launcher is registered for folders, so it can show up under **Open With** (some file managers hide it);
 - Nautilus (GNOME Files): **Scripts** submenu; on a file it opens the parent folder;
-- Dolphin (KDE): the context menu of a folder;
+- Dolphin (KDE): the context menu of a folder; needs KDE Frameworks 5.85 or later;
 - Nemo (Cinnamon): the context menu of a folder.
 
+Other file managers (Thunar, Caja and so on) get no right-click entry: use the application menu
+entry instead.
+
 The entries live under `$XDG_DATA_HOME` (default `~/.local/share`). To remove them, delete
-`applications/vscode-stack-launcher-open-folder.desktop`,
 `nautilus/scripts/Open with VS Code Stack Launcher`,
 `kio/servicemenus/vscode-stack-launcher.desktop` and
 `nemo/actions/vscode-stack-launcher.nemo_action` there.

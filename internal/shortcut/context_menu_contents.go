@@ -34,7 +34,10 @@ Categories=Development;IDE;
 }
 
 func nautilusScript(executable string) string {
-	return "#!/bin/sh\nexec " + shellSingleQuoted(executable) + " --folder \"${1:-$PWD}\"\n"
+	return "#!/bin/sh\n" +
+		"folder=\"${1:-$PWD}\"\n" +
+		"[ -d \"$folder\" ] || folder=$(dirname \"$folder\")\n" +
+		"exec " + shellSingleQuoted(executable) + " --folder \"$folder\"\n"
 }
 
 func dolphinServiceMenu(executable string) string {
@@ -59,5 +62,5 @@ Exec=%s --folder %%F
 Icon-Name=vscode-stack-launcher
 Selection=s
 Extensions=dir;
-`, contextMenuTitle, contextMenuTitle, desktopExecQuoted(executable))
+`, contextMenuTitle, contextMenuTitle, shellSingleQuoted(executable))
 }

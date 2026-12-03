@@ -21,7 +21,6 @@ func installFileManagerEntries(dataHome, executable string) ([]string, error) {
 		{"applications/vscode-stack-launcher-open-folder.desktop", openFolderDesktopEntry(executable), 0o644},
 		{"nautilus/scripts/" + contextMenuTitle, nautilusScript(executable), 0o755},
 		{"kio/servicemenus/vscode-stack-launcher.desktop", dolphinServiceMenu(executable), 0o755},
-		{"kservices5/ServiceMenus/vscode-stack-launcher.desktop", dolphinServiceMenu(executable), 0o644},
 		{"nemo/actions/vscode-stack-launcher.nemo_action", nemoAction(executable), 0o644},
 	}
 	writtenPaths := make([]string, 0, len(entries))

@@ -44,7 +44,11 @@ func TestNautilusScriptUsesSelectionOrCurrentFolder(t *testing.T) {
 	if !strings.HasPrefix(script, "#!/bin/sh\n") {
 		t.Fatalf("missing shebang in %q", script)
 	}
-	requireContains(t, script, `exec '/opt/it'\''s/vsl' --folder "${1:-$PWD}"`)
+	requireContains(t, script,
+		`folder="${1:-$PWD}"`,
+		`[ -d "$folder" ] || folder=$(dirname "$folder")`,
+		`exec '/opt/it'\''s/vsl' --folder "$folder"`,
+	)
 }
 
 func TestDolphinServiceMenu(t *testing.T) {
@@ -62,8 +66,12 @@ func TestNemoAction(t *testing.T) {
 	requireContains(t, nemoAction("/opt/vsl"),
 		"[Nemo Action]",
 		"Name=Open with VS Code Stack Launcher",
-		`Exec="/opt/vsl" --folder %F`,
+		`Exec='/opt/vsl' --folder %F`,
 		"Selection=s",
 		"Extensions=dir;",
 	)
+}
+
+func TestNemoActionQuotesSingleQuoteInPath(t *testing.T) {
+	requireContains(t, nemoAction("/opt/it's/vsl"), `Exec='/opt/it'\''s/vsl' --folder %F`)
 }

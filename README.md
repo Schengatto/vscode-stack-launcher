@@ -53,7 +53,7 @@ your C++ builds, and every window starts fast and clean.
 - **One launcher, many stacks.** Choose the Default profile or a stack-specific one from a small native window, a text menu or the command line.
 - **Batteries included.** Each stack ships with a curated extension set: language servers, linters, formatters, debuggers and test explorers.
 - **A single executable.** About 2 MB, no runtime: nothing else to install (no Go, .NET, Python or Node.js). The stack definitions are built in. On Windows a small installer is available too, or keep the portable ZIP.
-- **Right-click a folder.** On Windows the installer adds **Open with VS Code Stack Launcher** to the Explorer and desktop context menu: the launcher opens with that folder selected, you only pick the profile.
+- **Right-click a folder.** On Windows the installer adds **Open with VS Code Stack Launcher** to the Explorer and desktop context menu; `--install` adds it to Finder on macOS and to Nautilus, Dolphin and Nemo on Linux. The launcher opens with that folder selected, you only pick the profile.
 - **Native look and feel.** A real Win32 window on Windows, with no console flashing; native AppleScript dialogs on macOS; zenity or kdialog dialogs on Linux, with a text menu as fallback.
 - **Isolated profiles.** Built on [VS Code Profiles](https://code.visualstudio.com/docs/editor/profiles), so the extensions and settings of one stack never leak into another.
 - **Idempotent setup.** Extensions are installed only on the first launch, or when you change the stack definition.
@@ -123,6 +123,11 @@ mkdir -p ~/.local/bin && mv vscode-stack-launcher ~/.local/bin/
 Then open **VS Code Stack Launcher** from Launchpad or Spotlight, and keep it in the Dock if
 you like. The app calls the executable where you put it, so run `--install` again if you move it.
 
+`--install` also adds a Finder Quick Action: right-click a folder, then **Quick Actions →
+Open with VS Code Stack Launcher**. It works on folders only and opens the first one if you
+select several. If it does not show up, enable it in **System Settings → Extensions → Finder**.
+To remove it, delete `~/Library/Services/Open with VS Code Stack Launcher.workflow`.
+
 > The executable is not notarized yet. If macOS says it cannot verify the developer, run
 > `xattr -d com.apple.quarantine ~/.local/bin/vscode-stack-launcher` once, or build it yourself
 > from source.
@@ -134,6 +139,20 @@ tar -xzf vscode-stack-launcher-linux-amd64.tar.gz
 mkdir -p ~/.local/bin && mv vscode-stack-launcher ~/.local/bin/
 vscode-stack-launcher --install   # adds it to your application menu
 ```
+
+When `zenity` or `kdialog` is installed, `--install` also adds **Open with VS Code Stack Launcher**
+to the folder right-click menu of your file manager:
+
+- any file manager: **Open With** on a folder;
+- Nautilus (GNOME Files): **Scripts** submenu; on a file it opens the parent folder;
+- Dolphin (KDE): the context menu of a folder;
+- Nemo (Cinnamon): the context menu of a folder.
+
+The entries live under `$XDG_DATA_HOME` (default `~/.local/share`). To remove them, delete
+`applications/vscode-stack-launcher-open-folder.desktop`,
+`nautilus/scripts/Open with VS Code Stack Launcher`,
+`kio/servicemenus/vscode-stack-launcher.desktop` and
+`nemo/actions/vscode-stack-launcher.nemo_action` there.
 
 ## Usage
 
@@ -155,7 +174,7 @@ vscode-stack-launcher java . --dry-run      # print the VS Code commands without
 | Option | Description |
 |--------|-------------|
 | `--list` | List the available stacks and their ids |
-| `--folder <folder>` | Open the launcher with this folder selected, for any stack you pick (used by the Windows context menu) |
+| `--folder <folder>` | Open the launcher with this folder selected, for any stack you pick (used by the folder context menu) |
 | `--sync` | Reinstall / update the extensions of the selected profile |
 | `--dry-run` | Print the VS Code commands instead of running them |
 | `--init-config` | Create an editable `stacks.conf` in your user folder |

@@ -64,7 +64,7 @@ func runSelectedMode(cfg *config.Config, opts options) error {
 	case len(opts.Args) > 0:
 		return launchDirect(cfg, opts)
 	default:
-		return ui.RunInteractive(cfg, ui.Options{ForceTextMenu: opts.TUI, ForceSync: opts.Sync})
+		return ui.RunInteractive(cfg, ui.Options{ForceTextMenu: opts.TUI, ForceSync: opts.Sync, Folder: opts.Folder})
 	}
 }
 
@@ -88,7 +88,7 @@ func launchDirect(cfg *config.Config, opts options) error {
 	if stack == nil {
 		return fmt.Errorf("unknown stack %q, use --list to see the available stacks", opts.Args[0])
 	}
-	plan, err := launcher.NewPlan(cfg, stack, folderArgument(opts.Args), opts.Sync)
+	plan, err := launcher.NewPlan(cfg, stack, folderArgument(opts), opts.Sync)
 	if err != nil {
 		return err
 	}
@@ -102,11 +102,11 @@ func launchDirect(cfg *config.Config, opts options) error {
 	return plan.Open()
 }
 
-func folderArgument(args []string) string {
-	if len(args) > 1 {
-		return args[1]
+func folderArgument(opts options) string {
+	if len(opts.Args) > 1 {
+		return opts.Args[1]
 	}
-	return ""
+	return opts.Folder
 }
 
 func printDryRun(plan *launcher.Plan) {

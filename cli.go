@@ -16,6 +16,7 @@ Usage:
   vscode-stack-launcher                    open the launcher
   vscode-stack-launcher <stack> [folder]   open a stack directly
   vscode-stack-launcher --list             list the available stacks
+  vscode-stack-launcher --folder <folder>  open the launcher with this folder preselected
 
 Options:
   --sync         reinstall / update the extensions of the selected profile
@@ -32,6 +33,7 @@ Configuration is read from the first stacks.conf found in:
 
 type options struct {
 	Sync, DryRun, List, TUI, Install, InitConfig, Help, Version bool
+	Folder                                                      string
 	Args                                                        []string
 }
 
@@ -41,7 +43,15 @@ func (o options) interactive() bool {
 
 func parseArgs(argv []string) (options, error) {
 	var opts options
-	for _, arg := range argv {
+	for index := 0; index < len(argv); index++ {
+		arg := argv[index]
+		if isFolderFlag(arg) {
+			index++
+			if err := opts.setFolder(argv, index); err != nil {
+				return opts, err
+			}
+			continue
+		}
 		if isPositional(arg) {
 			opts.Args = append(opts.Args, arg)
 			continue
@@ -54,6 +64,26 @@ func parseArgs(argv []string) (options, error) {
 		return opts, errors.New("too many arguments (see --help)")
 	}
 	return opts, nil
+}
+
+func isFolderFlag(arg string) bool {
+	return strings.ToLower(strings.TrimLeft(arg, "-")) == "folder" && strings.HasPrefix(arg, "-")
+}
+
+func (o *options) setFolder(argv []string, index int) error {
+	if index >= len(argv) {
+		return errors.New("--folder needs a folder path (see --help)")
+	}
+	o.Folder = repairQuotedDriveRoot(argv[index])
+	return nil
+}
+
+func repairQuotedDriveRoot(folder string) string {
+	trimmed := strings.TrimRight(folder, `" `)
+	if strings.HasSuffix(trimmed, ":") {
+		return trimmed + `\`
+	}
+	return trimmed
 }
 
 func isPositional(arg string) bool {

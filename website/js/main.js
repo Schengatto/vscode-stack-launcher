@@ -3,7 +3,7 @@ const LATEST_RELEASE_API_URL = "https://api.github.com/repos/Schengatto/vscode-s
 const THEME_STORAGE_KEY = "theme";
 
 const DOWNLOADS_BY_PLATFORM = {
-  windows: { label: "Download for Windows", asset: "vscode-stack-launcher-windows-amd64.zip" },
+  windows: { label: "Download for Windows", asset: "vscode-stack-launcher-windows-amd64-setup.exe" },
   macos: { label: "Download for macOS", asset: "vscode-stack-launcher-macos-arm64.tar.gz" },
   linux: { label: "Download for Linux", asset: "vscode-stack-launcher-linux-amd64.tar.gz" },
 };

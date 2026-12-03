@@ -63,7 +63,7 @@
           <h1>Pick a stack, get a ready-to-code VS Code window</h1>
           <p class="hero-subtitle">
             Opens VS Code with your Default profile or a dedicated profile for your stack, extensions
-            installed on first launch. One 2&nbsp;MB executable, no installer.
+            installed on first launch. One 2&nbsp;MB executable, no runtime.
           </p>
           <div class="hero-actions">
             <a href="#download" class="btn btn-primary" id="hero-download">
@@ -109,7 +109,7 @@
           <li class="feature">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h8l5 5v15H6V2z"/><path d="M14 2v5h5"/></svg>
             <h3>A single executable</h3>
-            <p>About 2 MB, no installer, no runtime: nothing else to install (no Go, .NET, Python or Node.js). The stack definitions are built in.</p>
+            <p>About 2 MB, no runtime: nothing else to install (no Go, .NET, Python or Node.js). On Windows, the optional installer also adds <strong>Open with VS Code Stack Launcher</strong> to the folder right-click menu.</p>
           </li>
           <li class="feature">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M2.5 8.5h19"/></svg>
@@ -371,17 +371,19 @@ ext = vscjava.vscode-gradle</code></pre>
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M3 5.1l7.4-1v7.2H3V5.1zm0 13.8l7.4 1v-7.1H3v6.1zm8.3 1.1L21 21.5v-8.7h-9.7V20zm0-15.9v7.2H21V2.5l-9.7 1.6z"/></svg>
                 Windows
               </h3>
-              <a class="btn btn-secondary" href="https://github.com/Schengatto/vscode-stack-launcher/releases/latest/download/vscode-stack-launcher-windows-amd64.zip">Download (x64)</a>
-              <a class="alt-link" href="https://github.com/Schengatto/vscode-stack-launcher/releases/latest/download/vscode-stack-launcher-windows-arm64.zip">Windows 11 on ARM (.zip)</a>
+              <a class="btn btn-secondary" href="https://github.com/Schengatto/vscode-stack-launcher/releases/latest/download/vscode-stack-launcher-windows-amd64-setup.exe">Download installer (x64)</a>
+              <a class="alt-link" href="https://github.com/Schengatto/vscode-stack-launcher/releases/latest/download/vscode-stack-launcher-windows-arm64-setup.exe">Windows 11 on ARM (installer)</a>
+              <a class="alt-link" href="https://github.com/Schengatto/vscode-stack-launcher/releases/latest/download/vscode-stack-launcher-windows-amd64.zip">Portable ZIP (x64)</a>
+              <a class="alt-link" href="https://github.com/Schengatto/vscode-stack-launcher/releases/latest/download/vscode-stack-launcher-windows-arm64.zip">Portable ZIP (ARM)</a>
             </div>
             <div class="download-how">
               <ol class="install-steps">
-                <li>Extract the ZIP to a folder of your choice, for example <code>%LOCALAPPDATA%\Programs\vscode-stack-launcher</code>.</li>
-                <li>Double-click <code>vscode-stack-launcher.exe</code>.</li>
-                <li>Optionally, add it to the Start menu from a terminal:</li>
+                <li>Run the installer. It installs for your user only, no administrator rights needed, and adds the launcher to the Start menu.</li>
+                <li>Right-click a folder, the empty area inside a folder or the desktop and choose <strong>Open with VS Code Stack Launcher</strong> (on Windows&nbsp;11, under <strong>Show more options</strong>).</li>
+                <li>Pick the profile: the folder is already filled in.</li>
               </ol>
-<pre class="snippet"><code>.\vscode-stack-launcher.exe --install</code></pre>
-              <p class="card-note">The executable is not code-signed yet, so Windows SmartScreen may warn you the first time. Choose <strong>More info</strong>, then <strong>Run anyway</strong>, or build it yourself from source.</p>
+              <p class="card-note">Prefer the portable ZIP? Extract it anywhere, double-click <code>vscode-stack-launcher.exe</code>, and run <code>.\vscode-stack-launcher.exe --install</code> to add it to the Start menu.</p>
+              <p class="card-note">The executable and the installer are not code-signed yet, so Windows SmartScreen may warn you the first time. Choose <strong>More info</strong>, then <strong>Run anyway</strong>, or build it yourself from source.</p>
             </div>
           </article>
           <article class="download-card" data-platform="macos">

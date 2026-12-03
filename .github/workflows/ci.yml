@@ -47,6 +47,17 @@ jobs:
             GOOS=${target%/*} GOARCH=${target#*/} CGO_ENABLED=0 go build -o /dev/null .
           done
 
+      - name: Compile the Windows installer
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq nsis
+          mkdir -p dist
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -ldflags "-H=windowsgui" -o dist/vscode-stack-launcher.exe .
+          makensis -V2 -WX -DVERSION=0.0.0-ci -DNUMERIC_VERSION=0.0.0.0 -DARCH=amd64 \
+            -DSOURCE_EXE=dist/vscode-stack-launcher.exe \
+            -DOUTFILE=dist/vscode-stack-launcher-setup.exe \
+            installer/windows/installer.nsi
+
   test-native:
     name: Test on ${{ matrix.os }}
     strategy:

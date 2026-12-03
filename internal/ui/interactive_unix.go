@@ -21,7 +21,7 @@ func RunInteractive(cfg *config.Config, options Options) error {
 	if err != nil || stack == nil {
 		return ignoreCancel(err)
 	}
-	folder, err := chooseFolder(tool, stack)
+	folder, err := folderFor(tool, stack, options.Folder)
 	if err != nil {
 		return ignoreCancel(err)
 	}
@@ -45,6 +45,13 @@ func chooseStack(tool string, cfg *config.Config) (*config.Stack, error) {
 		return nil, err
 	}
 	return cfg.FindStack(id), nil
+}
+
+func folderFor(tool string, stack *config.Stack, presetFolder string) (string, error) {
+	if presetFolder != "" {
+		return presetFolder, nil
+	}
+	return chooseFolder(tool, stack)
 }
 
 func chooseFolder(tool string, stack *config.Stack) (string, error) {

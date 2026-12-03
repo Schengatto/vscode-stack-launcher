@@ -143,7 +143,7 @@ vscode-stack-launcher --install   # adds it to your application menu
 When `zenity` or `kdialog` is installed, `--install` also adds **Open with VS Code Stack Launcher**
 to the folder right-click menu of your file manager:
 
-- any file manager: **Open With** on a folder;
+- other file managers: the launcher is registered for folders, so it can show up under **Open With** (some file managers hide it);
 - Nautilus (GNOME Files): **Scripts** submenu; on a file it opens the parent folder;
 - Dolphin (KDE): the context menu of a folder;
 - Nemo (Cinnamon): the context menu of a folder.

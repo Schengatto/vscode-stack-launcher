@@ -24,21 +24,22 @@ const (
 )
 
 type launcherWindow struct {
-	cfg       *config.Config
-	hinst     uintptr
-	hwnd      uintptr
-	font      uintptr
-	dpi       int
-	list      uintptr
-	folder    uintptr
-	browse    uintptr
-	sync      uintptr
-	status    uintptr
-	open      uintptr
-	custom    uintptr
-	busy      bool
-	pending   *launcher.Plan
-	installCh chan error
+	cfg          *config.Config
+	presetFolder string
+	hinst        uintptr
+	hwnd         uintptr
+	font         uintptr
+	dpi          int
+	list         uintptr
+	folder       uintptr
+	browse       uintptr
+	sync         uintptr
+	status       uintptr
+	open         uintptr
+	custom       uintptr
+	busy         bool
+	pending      *launcher.Plan
+	installCh    chan error
 }
 
 var win *launcherWindow
@@ -47,12 +48,12 @@ func init() {
 	runtime.LockOSThread()
 }
 
-func RunInteractive(cfg *config.Config, _ Options) error {
+func RunInteractive(cfg *config.Config, options Options) error {
 	procSetProcessDPIAware.Call()
 	enableVisualStyles()
 	procCoInitializeEx.Call(0, coinitApartmentThreaded)
 
-	win = &launcherWindow{cfg: cfg, dpi: defaultDPI, installCh: make(chan error, 1)}
+	win = &launcherWindow{cfg: cfg, presetFolder: options.Folder, dpi: defaultDPI, installCh: make(chan error, 1)}
 	if err := win.create(); err != nil {
 		return err
 	}

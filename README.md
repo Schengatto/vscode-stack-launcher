@@ -52,7 +52,8 @@ your C++ builds, and every window starts fast and clean.
 
 - **One launcher, many stacks.** Choose the Default profile or a stack-specific one from a small native window, a text menu or the command line.
 - **Batteries included.** Each stack ships with a curated extension set: language servers, linters, formatters, debuggers and test explorers.
-- **A single executable.** About 2 MB, no installer, no runtime: nothing else to install (no Go, .NET, Python or Node.js). The stack definitions are built in.
+- **A single executable.** About 2 MB, no runtime: nothing else to install (no Go, .NET, Python or Node.js). The stack definitions are built in. On Windows a small installer is available too, or keep the portable ZIP.
+- **Right-click a folder.** On Windows the installer adds **Open with VS Code Stack Launcher** to the Explorer and desktop context menu: the launcher opens with that folder selected, you only pick the profile.
 - **Native look and feel.** A real Win32 window on Windows, with no console flashing; native AppleScript dialogs on macOS; zenity or kdialog dialogs on Linux, with a text menu as fallback.
 - **Isolated profiles.** Built on [VS Code Profiles](https://code.visualstudio.com/docs/editor/profiles), so the extensions and settings of one stack never leak into another.
 - **Idempotent setup.** Extensions are installed only on the first launch, or when you change the stack definition.
@@ -66,8 +67,8 @@ Get the latest version from the [Releases page](https://github.com/Schengatto/vs
 
 | Platform | File |
 |----------|------|
-| Windows 10/11 (x64) | `vscode-stack-launcher-windows-amd64.zip` |
-| Windows 11 on ARM | `vscode-stack-launcher-windows-arm64.zip` |
+| Windows 10/11 (x64) | `vscode-stack-launcher-windows-amd64-setup.exe` (installer) or `vscode-stack-launcher-windows-amd64.zip` (portable) |
+| Windows 11 on ARM | `vscode-stack-launcher-windows-arm64-setup.exe` (installer) or `vscode-stack-launcher-windows-arm64.zip` (portable) |
 | macOS 11+ (Apple silicon) | `vscode-stack-launcher-macos-arm64.tar.gz` |
 | macOS 11+ (Intel) | `vscode-stack-launcher-macos-amd64.tar.gz` |
 | Linux (x86-64) | `vscode-stack-launcher-linux-amd64.tar.gz` |
@@ -83,6 +84,21 @@ text menu.
 
 ### Windows
 
+**Installer (recommended).** Run `vscode-stack-launcher-windows-amd64-setup.exe` (or the
+`arm64` one). It installs for your user only, without administrator rights, into
+`%LOCALAPPDATA%\Programs\VS Code Stack Launcher`, and adds:
+
+- the **VS Code Stack Launcher** Start menu shortcut (right-click it to pin it to the taskbar);
+- **Open with VS Code Stack Launcher** in the context menu of folders, of the empty area inside
+  a folder and of the desktop. It opens the launcher with that folder already filled in: pick
+  the profile and press **Open VS Code**. On Windows 11 the entry is under **Show more options**;
+- optionally, a desktop shortcut.
+
+Uninstall it from **Settings → Apps → Installed apps**: that also removes the context menu
+entry. For an unattended install run the setup with `/S`.
+
+**Portable ZIP.**
+
 1. Extract the ZIP to a folder of your choice, for example `%LOCALAPPDATA%\Programs\vscode-stack-launcher`.
 2. Double-click `vscode-stack-launcher.exe`.
 3. Optionally, add it to the Start menu from a terminal:
@@ -93,7 +109,7 @@ text menu.
 
    Then right-click **VS Code Stack Launcher** in the Start menu and pin it to the taskbar.
 
-> The executable is not code-signed yet, so Windows SmartScreen may warn you the first
+> The executable and the installer are not code-signed yet, so Windows SmartScreen may warn you the first
 > time. Choose **More info → Run anyway**, or build it yourself from source.
 
 ### macOS
@@ -131,6 +147,7 @@ vscode-stack-launcher                       # open the launcher
 vscode-stack-launcher java ~/dev/orders     # open a folder with a stack directly
 vscode-stack-launcher python .              # works great as a shell alias
 vscode-stack-launcher --list                # list the available stacks
+vscode-stack-launcher --folder ~/dev/orders # open the launcher with this folder selected
 vscode-stack-launcher rust --sync           # reinstall / update a profile's extensions
 vscode-stack-launcher java . --dry-run      # print the VS Code commands without running them
 ```
@@ -138,6 +155,7 @@ vscode-stack-launcher java . --dry-run      # print the VS Code commands without
 | Option | Description |
 |--------|-------------|
 | `--list` | List the available stacks and their ids |
+| `--folder <folder>` | Open the launcher with this folder selected, for any stack you pick (used by the Windows context menu) |
 | `--sync` | Reinstall / update the extensions of the selected profile |
 | `--dry-run` | Print the VS Code commands instead of running them |
 | `--init-config` | Create an editable `stacks.conf` in your user folder |
@@ -274,6 +292,16 @@ GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H=windowsgui" -o v
 
 Release builds also embed the icon and version information into the Windows executable with
 [go-winres](https://github.com/tc-hib/go-winres); see [`.github/workflows/release.yml`](.github/workflows/release.yml).
+
+The Windows installer is an [NSIS](https://nsis.sourceforge.io/) 3 script that compiles on any OS
+(`apt install nsis`, `brew install makensis`). From the repository root, after building the exe:
+
+```bash
+makensis -DVERSION=1.0.0 -DNUMERIC_VERSION=1.0.0.0 -DARCH=amd64 \
+  -DSOURCE_EXE=vscode-stack-launcher.exe \
+  -DOUTFILE=vscode-stack-launcher-setup.exe \
+  installer/windows/installer.nsi
+```
 
 ## Contributing
 

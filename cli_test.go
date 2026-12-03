@@ -54,10 +54,44 @@ func TestInteractive(t *testing.T) {
 }
 
 func TestFolderArgument(t *testing.T) {
-	if got := folderArgument([]string{"java"}); got != "" {
+	if got := folderArgument(options{Args: []string{"java"}}); got != "" {
 		t.Errorf("got %q", got)
 	}
-	if got := folderArgument([]string{"java", "dir"}); got != "dir" {
+	if got := folderArgument(options{Args: []string{"java", "dir"}, Folder: "other"}); got != "dir" {
 		t.Errorf("got %q", got)
+	}
+	if got := folderArgument(options{Args: []string{"java"}, Folder: "other"}); got != "other" {
+		t.Errorf("got %q", got)
+	}
+}
+
+func TestParseArgsReadsFolderFlag(t *testing.T) {
+	opts, err := parseArgs([]string{"--folder", `C:\dev\my app`, "--sync"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if opts.Folder != `C:\dev\my app` || !opts.Sync || len(opts.Args) != 0 || !opts.interactive() {
+		t.Errorf("unexpected options: %+v", opts)
+	}
+}
+
+func TestParseArgsRejectsFolderFlagWithoutPath(t *testing.T) {
+	if _, err := parseArgs([]string{"--folder"}); err == nil {
+		t.Error("expected an error for --folder without a path")
+	}
+}
+
+func TestRepairQuotedDriveRoot(t *testing.T) {
+	cases := map[string]string{
+		`C:"`:          `C:\`,
+		`C:" `:         `C:\`,
+		`D:\`:          `D:\`,
+		`C:\dev\app`:   `C:\dev\app`,
+		"/home/me/app": "/home/me/app",
+	}
+	for input, want := range cases {
+		if got := repairQuotedDriveRoot(input); got != want {
+			t.Errorf("repairQuotedDriveRoot(%q) = %q, want %q", input, got, want)
+		}
 	}
 }

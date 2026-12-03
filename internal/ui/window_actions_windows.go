@@ -19,7 +19,7 @@ func (w *launcherWindow) selectedStack() *config.Stack {
 
 func (w *launcherWindow) onSelect() {
 	if stack := w.selectedStack(); stack != nil {
-		setText(w.folder, launcher.LastFolder(stack))
+		setText(w.folder, initialFolder(stack, w.presetFolder))
 	}
 }
 

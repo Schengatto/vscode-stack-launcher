@@ -48,7 +48,7 @@
   - `TestNemoAction`: contains `[Nemo Action]`, `Name=Open with VS Code Stack Launcher`, `Exec="/opt/vsl" --folder %F`, `Selection=s`, `Extensions=dir;`.
 - [ ] **Step 2: Run** `.tmp/gotool/go/bin/go.exe test ./internal/shortcut/ -run 'Desktop|Nautilus|Dolphin|Nemo'` — expect FAIL (undefined).
 - [ ] **Step 3: Implement** the pure functions in `context_menu_contents.go`; then `installFileManagerEntries` in `context_menu_xdg.go` writing, under `dataHome`:
-  `applications/vscode-stack-launcher-open-folder.desktop`, `nautilus/scripts/Open with VS Code Stack Launcher` (0755), `kio/servicemenus/vscode-stack-launcher.desktop` (0755), `kservices5/ServiceMenus/vscode-stack-launcher.desktop`, `nemo/actions/vscode-stack-launcher.nemo_action`; then run `update-desktop-database <dataHome>/applications` if found on PATH (errors ignored). `Install()` prints each path as `Installed: <path>`; without graphical dialogs it prints `The folder context menu needs zenity or kdialog: not installed.`
+  `applications/vscode-stack-launcher-open-folder.desktop`, `nautilus/scripts/Open with VS Code Stack Launcher` (0755), `kio/servicemenus/vscode-stack-launcher.desktop` (0755; the only service menu written, read by KF6 and KF5 >= 5.85, so no duplicate entry), `nemo/actions/vscode-stack-launcher.nemo_action`; then run `update-desktop-database <dataHome>/applications` if found on PATH (errors ignored). `Install()` prints each path as `Installed: <path>`; without graphical dialogs it prints `The folder context menu needs zenity or kdialog: not installed.`
 - [ ] **Step 4: Run** the tests again — expect PASS; also `GOOS=linux .tmp/gotool/go/bin/go.exe vet ./...` clean.
 - [ ] **Step 5: Commit** `feat(linux): folder context menu entries for file managers`.
 

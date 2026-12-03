@@ -62,5 +62,5 @@ Exec=%s --folder %%F
 Icon-Name=vscode-stack-launcher
 Selection=s
 Extensions=dir;
-`, contextMenuTitle, contextMenuTitle, shellSingleQuoted(executable))
+`, contextMenuTitle, contextMenuTitle, strings.ReplaceAll(shellSingleQuoted(executable), `\`, `\\`))
 }

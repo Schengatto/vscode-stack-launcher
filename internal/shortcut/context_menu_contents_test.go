@@ -73,5 +73,5 @@ func TestNemoAction(t *testing.T) {
 }
 
 func TestNemoActionQuotesSingleQuoteInPath(t *testing.T) {
-	requireContains(t, nemoAction("/opt/it's/vsl"), `Exec='/opt/it'\''s/vsl' --folder %F`)
+	requireContains(t, nemoAction("/opt/it's/vsl"), `Exec='/opt/it'\\''s/vsl' --folder %F`)
 }

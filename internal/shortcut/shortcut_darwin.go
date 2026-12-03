@@ -33,6 +33,12 @@ func Install() error {
 		return err
 	}
 	fmt.Println("Installed:", appBundle)
+	quickAction, err := installQuickAction(home, executable)
+	if err != nil {
+		return err
+	}
+	fmt.Println("Installed:", quickAction)
+	fmt.Println("Finder: right-click a folder > Quick Actions > " + contextMenuTitle)
 	return nil
 }
 

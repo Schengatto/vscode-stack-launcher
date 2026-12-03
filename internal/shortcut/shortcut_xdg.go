@@ -42,8 +42,14 @@ func Install() error {
 	fmt.Println("Installed:", desktopFile)
 	if opensInTerminal {
 		fmt.Println("Neither zenity nor kdialog was found: the launcher will open in a terminal with a text menu.")
+		fmt.Println("The folder context menu needs zenity or kdialog: not installed.")
+		return nil
 	}
-	return nil
+	contextMenuPaths, err := installFileManagerEntries(dataHome, executable)
+	for _, path := range contextMenuPaths {
+		fmt.Println("Installed:", path)
+	}
+	return err
 }
 
 func xdgDataHome() string {

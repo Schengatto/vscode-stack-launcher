@@ -11,6 +11,7 @@ ManifestDPIAware true
 !define REPOSITORY_ROOT "..\.."
 
 !include "MUI2.nsh"
+!include "x64.nsh"
 !include "context-menu.nsh"
 
 Name "${APP_NAME}"
@@ -72,6 +73,15 @@ SectionEnd
   !insertmacro MUI_DESCRIPTION_TEXT ${SectionContextMenu} "Right-click a folder, the inside of a folder or the desktop and choose $\"Open with ${APP_NAME}$\" to pick a profile for that folder."
   !insertmacro MUI_DESCRIPTION_TEXT ${SectionDesktop} "A shortcut on the desktop."
 !insertmacro MUI_FUNCTION_DESCRIPTION_END
+
+!if "${ARCH}" == "arm64"
+Function .onInit
+  ${IfNot} ${IsNativeARM64}
+    MessageBox MB_ICONSTOP "This installer is for Windows on ARM and cannot run on this PC.$\r$\n$\r$\nDownload the x64 installer from ${WEBSITE}#download" /SD IDOK
+    Abort
+  ${EndIf}
+FunctionEnd
+!endif
 
 Function WriteUninstallEntry
   WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "${APP_NAME}"
